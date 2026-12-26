@@ -1,0 +1,10 @@
+@use "tokens";
+@use "window";
+@use "slot";
+
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", sans-serif;
+  color: tokens.$paper;
+  background: tokens.$pocket;
+}

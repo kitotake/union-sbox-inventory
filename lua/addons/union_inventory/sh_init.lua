@@ -5,3 +5,7 @@ UnionFramework.Modules.Register("union_inventory", {
 })
 
 UnionFramework.Inventory = UnionFramework.Inventory or {}
+
+UnionFramework.Modules.Initialize("union_inventory", "shared", function()
+	UnionFramework.Log.Info("inventory", "shared module ready; inventory contracts are not implemented yet")
+end)
