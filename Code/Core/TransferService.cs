@@ -2,7 +2,7 @@ using System;
 
 namespace UnionInventory;
 
-public enum TransferResult { Ok, Closed, InvalidSlot, Changed, InvalidQuantity, StackFull, TooHeavy, NotUsable, Partial, Unavailable, NoDropPosition }
+public enum TransferResult { Ok, Closed, InvalidSlot, Changed, InvalidQuantity, StackFull, TooHeavy, NotUsable, Partial, Unavailable, NoDropPosition, InsufficientFunds }
 public readonly record struct TransferOutcome( TransferResult Result, int Requested, int Moved )
 {
 	public bool Succeeded => Result is TransferResult.Ok or TransferResult.Partial;
@@ -15,14 +15,17 @@ public readonly record struct TransferOutcome( TransferResult Result, int Reques
 public static class TransferService
 {
 	/// <summary>Choisit le premier stockage autorisé pouvant recevoir toute la pile.</summary>
-	public static TransferResult FindDestination( ItemType type, int quantity, out Container destination, params Container[] candidates )
+	public static TransferResult FindDestination( ItemType type, int quantity, out Container destination, params Container[] candidates ) =>
+		FindDestination( type, quantity, null, out destination, candidates );
+
+	public static TransferResult FindDestination( ItemType type, int quantity, string data, out Container destination, params Container[] candidates )
 	{
 		destination = null;
 		var failure = TransferResult.StackFull;
 		foreach ( var candidate in candidates )
 		{
 			if ( candidate == null ) continue;
-			var check = candidate.CheckAdd( type, quantity );
+			var check = candidate.CheckAdd( type, quantity, data );
 			if ( check == TransferResult.Ok ) { destination = candidate; return check; }
 			if ( check == TransferResult.TooHeavy ) failure = check;
 			else if ( check == TransferResult.InvalidQuantity ) return check;
@@ -58,7 +61,7 @@ public static class TransferService
 		if ( quantity < source.Quantity && !source.Type.CanSplit ) return Fail( TransferResult.InvalidQuantity );
 		bool across = from != to;
 
-		if ( target != null && target.Type.Id != itemId )
+		if ( target != null && !target.Matches( itemId, source.Data ) )
 		{
 			if ( quantity != source.Quantity ) return Fail( TransferResult.StackFull );
 			if ( across )
@@ -86,7 +89,7 @@ public static class TransferService
 		}
 		if ( !source.Type.CanSplit && moved != source.Quantity ) return Fail( TransferResult.InvalidQuantity );
 
-		if ( target == null ) to.Slots[toSlot] = new ItemStack { Type = source.Type, Quantity = moved };
+		if ( target == null ) to.Slots[toSlot] = new ItemStack { Type = source.Type, Quantity = moved, Data = source.Data };
 		else target.Quantity += moved;
 
 		source.Quantity -= moved;

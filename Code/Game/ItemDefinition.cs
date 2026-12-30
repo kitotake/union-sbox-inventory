@@ -18,12 +18,14 @@ public sealed class ItemDefinition : GameResource
 	[Property] public bool Usable { get; set; }
 	[Property] public bool CanSplit { get; set; } = true;
 	[Property] public bool EquipsBackpack { get; set; }
+	/// <summary>Modèle de sac équipé par cet objet : basic, improved ou premium.</summary>
+	[Property] public string BackpackTier { get; set; } = "basic";
 	[Property] public bool ConsumeOnUse { get; set; } = true;
 	[Property] public Model WorldModel { get; set; }
 	[Property] public GameObject DropPrefab { get; set; }
 
 	public ItemType ToType() => new( Id, Label, MaxStack, Weight, Usable,
-		Description ?? "", IconPath ?? "", Category ?? "Objet", CanSplit, EquipsBackpack, ConsumeOnUse );
+		Description ?? "", IconPath ?? "", Category ?? "Objet", CanSplit, EquipsBackpack, ConsumeOnUse, BackpackTier ?? "basic" );
 
 	static Dictionary<string, ItemDefinition> _definitions;
 
@@ -35,6 +37,7 @@ public sealed class ItemDefinition : GameResource
 		_definitions = new Dictionary<string, ItemDefinition>();
 		foreach ( var resource in resources )
 			if ( resource.Id != null && types.ContainsKey( resource.Id ) ) _definitions.Add( resource.Id, resource );
+		UnionItems.Refresh();
 	}
 
 	public static ItemDefinition Find( string id )

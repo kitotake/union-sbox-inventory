@@ -10,6 +10,8 @@ public sealed class WorldInventoryItem : Component, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public int Quantity { get; set; }
 	[Property] public float LifetimeSeconds { get; set; } = 300f;
 	public bool Claimed { get; private set; }
+	/// <summary>État de l'objet, connu de l'hôte seulement.</summary>
+	public string Data { get; set; }
 	float _expiresAt;
 
 	protected override void OnStart() => ResetLifetime();
@@ -85,19 +87,30 @@ public sealed partial class InventoryComponent
 		if ( check != TransferResult.Ok ) { Finish( check ); return; }
 		var stack = container.Slots[slot];
 		var definition = ItemDefinition.Find( itemId );
-		if ( definition == null ) { Finish( TransferResult.Unavailable ); return; }
+		var type = UnionItems.Find( itemId );
+		// Objet natif : on recrée son prefab avec son état, sans passer par WorldInventoryItem.
+		bool native = itemId.StartsWith( SandboxItemProvider.Id + ":" ) && stack.Data != null;
+		if ( type == null ) { Finish( TransferResult.Unavailable ); return; }
 		if ( !TryDropPosition( out var position ) ) { Finish( TransferResult.NoDropPosition ); return; }
+
+		if ( native )
+		{
+			if ( !SandboxItemProvider.TrySpawn( Scene, stack.Data, position ) ) { Finish( TransferResult.Unavailable ); return; }
+			RemoveDropped( container, slot, itemId );
+			Finish( TransferResult.Ok, 1, 1 );
+			return;
+		}
 
 		GameObject dropped = null;
 		try
 		{
-			if ( definition.DropPrefab.IsValid() ) dropped = definition.DropPrefab.Clone( position );
+			if ( definition != null && definition.DropPrefab.IsValid() ) dropped = definition.DropPrefab.Clone( position );
 			else
 			{
-				dropped = new GameObject( true, definition.Label );
+				dropped = new GameObject( true, type.Label );
 				dropped.WorldPosition = position;
 				dropped.Components.Create<ModelRenderer>().Model =
-					definition.WorldModel ?? Model.Load( definition.EquipsBackpack
+					definition?.WorldModel ?? Model.Load( type.EquipsBackpack
 						? "models/clothing/community/tactical_backpack/tactical_backpack_male.vmdl"
 						: "models/dev/box.vmdl" );
 				dropped.Components.Create<BoxCollider>();
@@ -106,6 +119,7 @@ public sealed partial class InventoryComponent
 			if ( !dropped.IsValid() ) { Finish( TransferResult.Unavailable ); return; }
 			var worldItem = dropped.Components.Get<WorldInventoryItem>() ?? dropped.Components.Create<WorldInventoryItem>();
 			worldItem.Initialize( itemId, stack.Quantity, DroppedItemLifetimeSeconds );
+			worldItem.Data = stack.Data;
 			if ( Networking.IsActive ) dropped.NetworkSpawn();
 		}
 		catch ( Exception e )
@@ -116,12 +130,17 @@ public sealed partial class InventoryComponent
 			return;
 		}
 		int quantity = stack.Quantity;
+		RemoveDropped( container, slot, itemId );
+		Finish( TransferResult.Ok, quantity, quantity );
+	}
+
+	void RemoveDropped( Container container, int slot, string itemId )
+	{
 		int activeRevision = Hands.Revision( SelectedHand );
-		TransferService.Remove( container, slot, quantity, itemId );
+		TransferService.Remove( container, slot, container.Slots[slot].Quantity, itemId );
 		NotifyHandIfChanged( activeRevision );
 		SaveCharacterChange();
 		Push();
-		Finish( TransferResult.Ok, quantity, quantity );
 	}
 
 	[Rpc.Host]
@@ -148,15 +167,14 @@ public sealed partial class InventoryComponent
 			Finish( TransferResult.Unavailable );
 			return;
 		}
-		var definition = ItemDefinition.Find( item.ItemId );
-		if ( definition == null ) { Finish( TransferResult.Unavailable ); return; }
-		var type = definition.ToType();
+		var type = UnionItems.Find( item.ItemId );
+		if ( type == null ) { Finish( TransferResult.Unavailable ); return; }
 		int quantity = item.Quantity;
-		var failure = TransferService.FindDestination( type, quantity, out var destination,
-			Bag, _backpackEquipped ? Backpack : null, type.Usable ? Hands : null );
+		var failure = TransferService.FindDestination( type, quantity, item.Data, out var destination,
+			Bag, Pack.Equipped ? Pack.Content : null, type.Usable ? Hands : null );
 		if ( destination == null ) { Finish( failure, quantity ); return; }
 		int activeRevision = Hands.Revision( SelectedHand );
-		if ( !destination.Add( type, quantity ) ) { Finish( failure, quantity ); return; }
+		if ( !destination.Add( type, quantity, item.Data ) ) { Finish( failure, quantity ); return; }
 		item.MarkClaimed();
 		item.GameObject.Destroy();
 		NotifyHandIfChanged( activeRevision );

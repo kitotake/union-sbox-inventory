@@ -60,3 +60,7 @@ charger l’élément Workshop et le mode de jeu de test doit référencer la r�
 ## Vérification
 
 Depuis la racine du projet, lancer `dotnet run --project tests/Core.Tests` pour les tests des transferts et des limites de pile.
+
+## Passerelle d’objets et sacs à dos
+
+Objets natifs, fournisseurs externes et trois modèles de sacs : voir `docs/RAPPORT_PASSERELLE_SACS.md`. Le sac de base a 6 cases, les autres 12 et 24.

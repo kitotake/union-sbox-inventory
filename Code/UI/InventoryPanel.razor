@@ -7,98 +7,127 @@
 <root>
 	@if ( IsOpen && Inventory?.View is { } view )
 	{
-		<div class="window">
-			<div class="header">
-				<label class="heading">Inventaire</label>
-				<div class="header-actions">
+		<div class=@DualRootClass>
+			<!-- ========== LEFT : Inventaire Joueur (toujours visible) ========== -->
+			<div class="panel left-panel">
+				<div class="panel-header">
+					<label class="heading">Inventaire Joueur</label>
 					<button class="header-button" onclick=@Close>×</button>
 				</div>
-			</div>
-			<div class="inventory-scroll">
-				<div class="grid">
-					@for ( int i = 0; i < (view.Hands?.Length ?? 0); i++ )
+
+				<div class="panel-body">
+					<div class="section-label">Mains & Poches</div>
+					<div class="grid">
+						@for ( int i = 0; i < (LeftHands?.Length ?? 0); i++ )
+						{
+							<ItemSlot Menu=@this Area=@InventoryArea.Hands Index=@i Item=@LeftHands[i]
+								IsSelected=@(SelectedArea == InventoryArea.Hands && SelectedIndex == i)
+								IsActiveHand=@(Inventory.SelectedHand == i) />
+						}
+						@for ( int i = 0; i < (LeftPockets?.Length ?? 0); i++ )
+						{
+							<ItemSlot Menu=@this Area=@InventoryArea.Pocket Index=@i Item=@LeftPockets[i]
+								IsSelected=@(SelectedArea == InventoryArea.Pocket && SelectedIndex == i) />
+						}
+					</div>
+
+					@if ( view.BackpackEquipped )
 					{
-						<ItemSlot Menu=@this Area=@InventoryArea.Hands Index=@i Item=@view.Hands[i]
-							IsSelected=@(SelectedArea == InventoryArea.Hands && SelectedIndex == i)
-							IsActiveHand=@(Inventory.SelectedHand == i) />
-					}
-					@for ( int i = 0; i < (view.Bag?.Length ?? 0); i++ )
-					{
-						<ItemSlot Menu=@this Area=@InventoryArea.Pocket Index=@i Item=@view.Bag[i]
-							IsSelected=@(SelectedArea == InventoryArea.Pocket && SelectedIndex == i) />
-					}
-				</div>
-				@if ( view.BackpackEquipped )
-				{
-					<div class="extra-storage">
+						
 						<div class="grid">
-							@for ( int i = 0; i < (view.Backpack?.Length ?? 0); i++ )
+							@for ( int i = 0; i < (LeftBackpack?.Length ?? 0); i++ )
 							{
-								<ItemSlot Menu=@this Area=@InventoryArea.Backpack Index=@i Item=@view.Backpack[i]
+								<ItemSlot Menu=@this Area=@InventoryArea.Backpack Index=@i Item=@LeftBackpack[i]
 									IsSelected=@(SelectedArea == InventoryArea.Backpack && SelectedIndex == i) />
 							}
 						</div>
-					</div>
-				}
-				@if ( view.Chest != null )
-				{
-					<StoragePanel Menu=@this Area=@InventoryArea.Chest Slots=@view.Chest Title="Coffre" />
-				}
-			</div>
-			@if ( Current != null || Moving || !string.IsNullOrEmpty( Notice ) )
-			{
-			<div class="details">
-				@if ( Current is { } item )
-				{
-					<label class="item-name">@item.Label · @item.Quantity x</label>
-					<label class="muted">@item.Category · @item.Weight g / unité · max @item.MaxStack</label>
-					@if ( !string.IsNullOrEmpty( item.Description ) )
-					{
-						<label class="muted">@item.Description</label>
 					}
-				}
-				@if ( Moving )
+				</div>
+
+				@if ( Current != null || Moving || !string.IsNullOrEmpty( Notice ) )
 				{
-					<label class="notice">Choisissez une case de destination.</label>
-					<button class="small-button" onclick=@CancelMove>Annuler</button>
-				}
-				@if ( !string.IsNullOrEmpty( Notice ) )
-				{
-					<label class="notice">@Notice</label>
-				}
-			</div>
-			}
-			<div class="actions">
-				<button class=@ActionClass( CanUse ) onclick=@UseCurrent>▶ Utiliser</button>
-				<button class=@ActionClass( Current != null ) onclick=@StartMove>↔ Déplacer</button>
-				<button class=@ActionClass( CanSplit ) onclick=@OpenSplit>÷ Séparer</button>
-				<button class=@ActionClass( CanDrop ) onclick=@DropCurrent>↓ Jeter</button>
-			</div>
-			@if ( SplitOpen )
-			{
-				<div class="dialog">
-					<label class="item-name">Séparer la pile</label>
-					<div class="split-controls">
-						<button onclick=@Less>−</button>
-						<label class="split-count">@SplitQuantity</label>
-						<button onclick=@More>+</button>
+					<div class="details">
+						@if ( Current is { } item )
+						{
+							<label class="item-name">@item.Label · @item.Quantity x</label>
+							<label class="muted">@item.Category · @item.Weight g / unité · max @item.MaxStack</label>
+							@if ( !string.IsNullOrEmpty( item.Description ) )
+							{
+								<label class="muted">@item.Description</label>
+							}
+						}
+						@if ( Moving )
+						{
+							<label class="notice">Choisissez une case de destination.</label>
+							<button class="small-button" onclick=@CancelMove>Annuler</button>
+						}
+						@if ( !string.IsNullOrEmpty( Notice ) )
+						{
+							<label class="notice">@Notice</label>
+						}
 					</div>
-					<div class="split-controls">
-						<button onclick=@ConfirmSplit>Choisir la case</button>
-						<button onclick=@CancelSplit>Annuler</button>
+				}
+
+				<div class="actions">
+					<button class=@ActionClass( CanUse ) onclick=@UseCurrent>▶ Utiliser</button>
+					<button class=@ActionClass( Current != null ) onclick=@StartMove>↔ Déplacer</button>
+					<button class=@ActionClass( CanSplit ) onclick=@OpenSplit>÷ Séparer</button>
+					<button class=@ActionClass( CanDrop ) onclick=@DropCurrent>↓ Jeter</button>
+				</div>
+			</div>
+
+			<!-- ========== RIGHT : Stockage / Coffre (uniquement si ouvert) ========== -->
+			@if ( HasRightInventory )
+			{
+				<div class="panel right-panel">
+					<div class="panel-header">
+						<label class="heading">@RightTitle</label>
+					</div>
+
+					<div class="panel-body">
+						<div class="grid">
+							@for ( int i = 0; i < (RightInventory?.Length ?? 0); i++ )
+							{
+								<ItemSlot Menu=@this Area=@InventoryArea.Chest Index=@i Item=@RightInventory[i]
+									IsSelected=@(SelectedArea == InventoryArea.Chest && SelectedIndex == i) />
+							}
+						</div>
 					</div>
 				</div>
 			}
 		</div>
+
+		@if ( SplitOpen )
+		{
+			<div class="dialog">
+				<label class="item-name">Séparer la pile</label>
+				<div class="split-controls">
+					<button onclick=@Less>−</button>
+					<label class="split-count">@SplitQuantity</label>
+					<button onclick=@More>+</button>
+				</div>
+				<div class="split-controls">
+					<button onclick=@ConfirmSplit>Choisir la case</button>
+					<button onclick=@CancelSplit>Annuler</button>
+				</div>
+			</div>
+		}
+
+		<DropZone Menu=@this Visible=@_dropZoneVisible />
 	}
 	else
 	{
 		<label class="hint">@OpenKey · Inventaire</label>
 	}
+
 	@if ( Inventory?.View?.Hands is { } hands )
 	{
-		<HotbarPanel Menu=@this Slots=@hands ActiveIndex=@Inventory.SelectedHand
-			Visible=@(IsOpen || HotbarShown) Interactive=@IsOpen Revision=@Inventory.Version />
+		<HotbarPanel Menu=@this
+			Slots=@hands
+			ActiveIndex=@Inventory.SelectedHand
+			Visible=@(IsOpen || HotbarShown)
+			Interactive=@IsOpen
+			Revision=@Inventory.Version />
 	}
 </root>
 
@@ -108,9 +137,32 @@
 	[Property] public bool OpenOnStart { get; set; }
 	[Property] public float HotbarSeconds { get; set; } = 2.5f;
 	[Property] public bool HotbarMouseWheel { get; set; } = true;
+
 	public InventoryComponent Inventory { get; private set; }
 	public InventoryArea? SelectedArea { get; private set; }
 	public int SelectedIndex { get; private set; } = -1;
+
+	// ========== Left / Right helpers ==========
+	public SlotView[] LeftHands     => Inventory?.View?.Hands;
+	public SlotView[] LeftPockets   => Inventory?.View?.Bag;
+	public SlotView[] LeftBackpack  => Inventory?.View?.Backpack;
+	public SlotView[] RightInventory => Inventory?.View?.Chest;
+
+	/// <summary>
+	/// True uniquement quand un coffre / stockage est réellement ouvert.
+	/// Le panneau de droite n'apparaît que dans ce cas.
+	/// </summary>
+	public bool HasRightInventory => RightInventory != null && RightInventory.Length > 0;
+
+	/// <summary>
+	/// Titre dynamique du panneau de droite.
+	/// Pour l'instant "Coffre". Plus tard on pourra recevoir le vrai nom + un ID court depuis le serveur.
+	/// Exemple futur : "Coffre #A3F2" ou "Stockage Véhicule".
+	/// </summary>
+	public string RightTitle => HasRightInventory ? "Coffre" : "Aucun stockage";
+
+	string DualRootClass => HasRightInventory ? "dual-root dual-open" : "dual-root dual-solo";
+
 	bool IsOpen;
 	bool SplitOpen;
 	bool Moving;
@@ -118,6 +170,7 @@
 	int SplitQuantity = 1;
 	int _moveQuantity;
 	InventoryArea? _dragArea;
+	bool _dropZoneVisible;
 	int _dragIndex;
 	SlotView _selectedSnapshot;
 	SlotView _dragSnapshot;
@@ -135,7 +188,9 @@
 	{
 		if ( !Inventory.IsValid() )
 			Inventory = Scene.GetAllComponents<InventoryComponent>().FirstOrDefault( x => !x.IsProxy );
+
 		UpdateActionFeedback();
+
 		if ( !Busy && SelectedArea is { } selected && At( selected, SelectedIndex ) != _selectedSnapshot )
 		{
 			ClearSelection();
@@ -147,23 +202,26 @@
 			ShowNotice( "La case a changé. Déplacement annulé." );
 		}
 		if ( Notice != null && RealTime.Now >= _noticeUntil ) Notice = null;
+
 		var hasChest = Inventory?.View?.Chest != null;
 		if ( hasChest && !_hadChest ) IsOpen = true;
 		_hadChest = hasChest;
+
 		if ( Input.Keyboard.Pressed( OpenKey ) )
 		{
 			if ( IsOpen ) Close();
 			else Open();
 		}
+
 		if ( !IsOpen && HotbarMouseWheel && !HotbarWheelSuppressed && Inventory.IsValid() && Input.MouseWheel.y != 0 )
 		{
 			int step = Input.MouseWheel.y > 0 ? -1 : 1;
 			Inventory.SelectHand( (Inventory.SelectedHand + step + InventoryComponent.HandCount) % InventoryComponent.HandCount );
 		}
+
 		Mouse.Visibility = IsOpen ? MouseVisibility.Visible : MouseVisibility.Auto;
 	}
 
-	/// <summary>À activer lorsqu'un autre système utilise la molette.</summary>
 	public bool HotbarWheelSuppressed { get; set; }
 
 	void ShowNotice( string message )
@@ -212,6 +270,7 @@
 		TransferResult.Changed => "La case a changé",
 		TransferResult.NotUsable => "Impossible d’utiliser cet objet",
 		TransferResult.NoDropPosition => "Aucun emplacement libre pour déposer cet objet",
+		TransferResult.InsufficientFunds => "Fonds insuffisants",
 		_ => "Impossible de déplacer cet objet"
 	};
 
@@ -230,6 +289,7 @@
 		InventoryArea.Chest => Inventory?.View?.Chest,
 		_ => null
 	};
+
 
 	SlotView At( InventoryArea area, int index )
 	{
@@ -289,7 +349,33 @@
 		_dragSnapshot ??= At( area, index );
 	}
 
-	public void CancelDrag() { _dragArea = null; _dragSnapshot = null; _interactionView = null; }
+	public void CancelDrag() { _dragArea = null; _dragSnapshot = null; _interactionView = null; _dropZoneVisible = false; }
+
+	/// <summary>Affiche la zone de jet quand l'objet est tiré vers le bas.</summary>
+	public void UpdateDrag( float distanceDown ) =>
+		_dropZoneVisible = !Busy && _dragArea is { } area && area != InventoryArea.Chest && distanceDown > 40f;
+
+	// Ne pas annuler le drag ici : l'événement de dépôt arrive après la fin du drag.
+	public void EndDrag() => _dropZoneVisible = false;
+
+	public void DropFromZone()
+	{
+		if ( Busy || _dragArea is not { } from || from == InventoryArea.Chest ) return;
+		var item = At( from, _dragIndex );
+		if ( item == null || item != _dragSnapshot )
+		{
+			ClearSelection();
+			ShowNotice( "La case a changé. Déplacement annulé." );
+			return;
+		}
+		SelectedArea = from;
+		SelectedIndex = _dragIndex;
+		_selectedSnapshot = item;
+		Moving = false;
+		CancelDrag();
+		_pendingRequest = Inventory.Drop( from, SelectedIndex, item.Id, item.Revision );
+		_pendingSince = RealTime.Now;
+	}
 
 	public void DropOn( InventoryArea area, int index )
 	{
@@ -363,12 +449,14 @@
 		Moving = true;
 	}
 	void CancelMove() { Moving = false; _interactionView = null; }
+
 	void DropCurrent()
 	{
 		if ( !CanDrop || Busy || Current != _selectedSnapshot ) return;
 		_pendingRequest = Inventory.Drop( SelectedArea.Value, SelectedIndex, Current.Id, Current.Revision );
 		_pendingSince = RealTime.Now;
 	}
+
 	public void Open() => IsOpen = true;
 	public void Close()
 	{
@@ -382,10 +470,19 @@
 	protected override int BuildHash()
 	{
 		var hash = new System.HashCode();
-		hash.Add( IsOpen ); hash.Add( Inventory?.Version ); hash.Add( SelectedArea ); hash.Add( SelectedIndex );
+		hash.Add( IsOpen );
+		hash.Add( Inventory?.Version );
+		hash.Add( SelectedArea );
+		hash.Add( SelectedIndex );
 		hash.Add( SplitOpen );
-		hash.Add( Moving ); hash.Add( SplitQuantity ); hash.Add( Notice ); hash.Add( Inventory?.SelectedHand ); hash.Add( Busy );
+		hash.Add( Moving );
+		hash.Add( SplitQuantity );
+		hash.Add( Notice );
+		hash.Add( Inventory?.SelectedHand );
+		hash.Add( Busy );
 		hash.Add( HotbarShown );
+		hash.Add( HasRightInventory );
+		hash.Add( _dropZoneVisible );
 		return hash.ToHashCode();
 	}
 }

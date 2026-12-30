@@ -6,7 +6,6 @@ namespace UnionInventory;
 
 public record SlotView( string Id, string Label, int Quantity, int MaxStack, int Weight,
 	string Description, string IconPath, string Category, bool Usable, bool CanSplit, bool EquipsBackpack, int Revision );
-public enum InventoryArea { Pocket, Backpack, Chest, Hands }
 public record InventoryView( SlotView[] Bag, SlotView[] Backpack, SlotView[] Chest,
 	long BagWeight, int BagMax, long BackpackWeight, int BackpackMax, long ChestWeight, int ChestMax,
 	SlotView[] Hands, bool BackpackOwned, bool BackpackEquipped, int SelectedHand,
@@ -44,22 +43,18 @@ public sealed partial class InventoryComponent : Component
 	readonly RateLimiter _limiter = new();
 	Container _hands;
 	Container _bag;
-	Container _backpack;
-	bool _backpackOwned;
-	bool _backpackEquipped;
 	StorageComponent _open;
 
 	Container Hands => _hands ??= new Container( HandCount, int.MaxValue );
 	Container Bag => _bag ??= new Container( PocketCount, MaxWeight );
-	Container Backpack => _backpack ??= new Container( BackpackCount, BackpackMaxWeight );
 
 	protected override void OnStart()
 	{
 		if ( Networking.IsHost )
 		{
 			ItemDefinition.EnsureCatalog();
-			_backpackOwned = _backpackEquipped = StartWithBackpack;
-			BackpackVisible = _backpackEquipped;
+			if ( StartWithBackpack ) { Pack.SetOwned( true ); Pack.SetEquipped( true ); }
+			BackpackVisible = Pack.Equipped;
 			if ( StarterItem != null && StarterItem.IsCatalogued ) Hands.Add( StarterItem.ToType(), StarterQuantity );
 			if ( StarterHands != null )
 				foreach ( var item in StarterHands )
@@ -67,7 +62,7 @@ public sealed partial class InventoryComponent : Component
 			if ( StarterPockets != null )
 				foreach ( var item in StarterPockets )
 					if ( item != null && item.IsCatalogued ) Bag.Add( item.ToType(), 1 );
-			if ( _backpackEquipped && SecondStarterItem != null && SecondStarterItem.IsCatalogued ) Backpack.Add( SecondStarterItem.ToType(), SecondStarterQuantity );
+			if ( Pack.Equipped && SecondStarterItem != null && SecondStarterItem.IsCatalogued ) Pack.Content.Add( SecondStarterItem.ToType(), SecondStarterQuantity );
 			Push();
 		}
 		else if ( !IsProxy ) RequestRefresh();
@@ -77,10 +72,8 @@ public sealed partial class InventoryComponent : Component
 	public bool SetBackpackEquipped( bool equipped )
 	{
 		if ( !Networking.IsHost ) return false;
-		if ( equipped && !_backpackOwned ) return false;
-		if ( !equipped && _backpack != null && _backpack.Slots.Any( s => s != null ) ) return false;
-		_backpackEquipped = equipped;
-		BackpackVisible = equipped && _backpackOwned;
+		if ( !Pack.SetEquipped( equipped ) ) return false;
+		BackpackVisible = Pack.Equipped;
 		SaveCharacterChange();
 		Push();
 		return true;
@@ -90,8 +83,8 @@ public sealed partial class InventoryComponent : Component
 	public bool SetBackpackOwned( bool owned )
 	{
 		if ( !Networking.IsHost ) return false;
-		if ( !owned && !SetBackpackEquipped( false ) ) return false;
-		_backpackOwned = owned;
+		if ( !Pack.SetOwned( owned ) ) return false;
+		BackpackVisible = Pack.Equipped;
 		SaveCharacterChange();
 		Push();
 		return true;
@@ -105,7 +98,7 @@ public sealed partial class InventoryComponent : Component
 
 	void ApplyBackpackEquipped( bool equipped, int requestId )
 	{
-		var result = !equipped && _backpack != null && _backpack.Slots.Any( s => s != null )
+		var result = !equipped && !Pack.IsEmpty
 			? TransferResult.StackFull : SetBackpackEquipped( equipped ) ? TransferResult.Ok : TransferResult.Unavailable;
 		CompleteAction( requestId, InventoryAction.Backpack, new( result, 1, result == TransferResult.Ok ? 1 : 0 ) );
 	}
@@ -124,6 +117,15 @@ public sealed partial class InventoryComponent : Component
 		if ( CanReach( _open ) ) return;
 		_open = null;
 		Push();
+	}
+
+	/// <summary>Hôte uniquement. Accepte tout Id du catalogue, externe compris.</summary>
+	public bool Give( string itemId, int quantity )
+	{
+		if ( !Networking.IsHost || UnionItems.Find( itemId ) is not { } type || !Bag.Add( type, quantity ) ) return false;
+		SaveCharacterChange();
+		Push();
+		return true;
 	}
 
 	/// <summary>Hôte uniquement.</summary>
@@ -145,7 +147,7 @@ public sealed partial class InventoryComponent : Component
 	{
 		InventoryArea.Pocket => Bag,
 		InventoryArea.Hands => Hands,
-		InventoryArea.Backpack => _backpackEquipped ? Backpack : null,
+		InventoryArea.Backpack => Pack.Equipped ? Pack.Content : null,
 		InventoryArea.Chest => _open != null && CanReach( _open ) ? _open.Content : null,
 		_ => null
 	};
@@ -292,7 +294,7 @@ public sealed partial class InventoryComponent : Component
 		if ( check != TransferResult.Ok ) { Finish( check ); return; }
 		var type = container.Slots[slot]?.Type;
 		if ( type == null || !type.Usable ) { Finish( TransferResult.NotUsable ); return; }
-		if ( type.EquipsBackpack && _backpackOwned ) { Finish( TransferResult.Unavailable ); return; }
+		if ( type.EquipsBackpack && (Pack.Owned || Pack.Find( type.BackpackTier ) == null) ) { Finish( TransferResult.Unavailable ); return; }
 		if ( !type.EquipsBackpack && !type.ConsumeOnUse )
 		{
 			ItemUsed?.Invoke( this, type );
@@ -306,7 +308,7 @@ public sealed partial class InventoryComponent : Component
 		{
 			if ( type.EquipsBackpack )
 			{
-				_backpackOwned = _backpackEquipped = true;
+				Pack.Replace( Pack.Find( type.BackpackTier ) );
 				BackpackVisible = true;
 			}
 			else ItemUsed?.Invoke( this, type );
@@ -336,10 +338,10 @@ public sealed partial class InventoryComponent : Component
 	void Push()
 	{
 		var chest = _open != null && CanReach( _open ) ? _open.Content : null;
-		var backpack = _backpackEquipped ? Backpack : null;
+		var backpack = Pack.Equipped ? Pack.Content : null;
 		var view = new InventoryView( Slots( Bag ), Slots( backpack ), Slots( chest ),
 			Bag.Weight, Bag.MaxWeight, backpack?.Weight ?? 0, backpack?.MaxWeight ?? 0,
-			chest?.Weight ?? 0, chest?.MaxWeight ?? 0, Slots( Hands ), _backpackOwned, _backpackEquipped, SelectedHand,
+			chest?.Weight ?? 0, chest?.MaxWeight ?? 0, Slots( Hands ), Pack.Owned, Pack.Equipped, SelectedHand,
 			Hands.CaptureRevisions(), Bag.CaptureRevisions(), backpack?.CaptureRevisions(), chest?.CaptureRevisions() );
 		if ( Network.Owner == null )
 		{

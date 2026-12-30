@@ -1,0 +1,24 @@
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits Panel
+
+<root class=@RootClass>
+	<label class="drop-text">Relâcher ici pour jeter au sol</label>
+</root>
+
+@code
+{
+	public InventoryPanel Menu { get; set; }
+	public bool Visible { get; set; }
+
+	string RootClass => "drop-zone" + (Visible ? " is-visible" : "");
+
+	protected override void OnDrop( PanelEvent e )
+	{
+		// On lâche un item sur la zone → on jette l'item en cours de drag / sélection
+		Menu?.DropFromZone();
+		e.StopPropagation();
+	}
+
+	protected override int BuildHash() => System.HashCode.Combine( Visible );
+}

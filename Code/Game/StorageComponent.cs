@@ -61,9 +61,9 @@ public sealed class StorageComponent : Component, Component.IPressable
 			return;
 		}
 		if ( !LastPersistenceResult.Succeeded ) { Content.IsClosed = true; return; }
-		if ( data.Version != InventorySaveCodec.CurrentVersion ||
+		if ( !InventorySaveCodec.IsSupported( data.Version ) ||
 			!InventorySaveCodec.TryRestore( data.Slots, Content.Slots.Length, MaxWeight,
-				key => ItemDefinition.Find( key )?.ToType(), out var restored, out _ ) )
+				UnionItems.Find, out var restored, out _ ) )
 		{
 			LastPersistenceResult = new( InventorySaveStatus.InvalidData, "Sauvegarde du coffre incompatible." );
 			Content.IsClosed = true;

@@ -50,6 +50,16 @@ public sealed class ItemSlot : Panel
 	}
 
 	protected override void OnDragSelect( SelectionEvent e ) => Menu.BeginDrag( Area, Index );
+	protected override void OnDragStart( DragEvent e )
+	{
+		Menu.CancelDrag(); // oublie un drag précédent lâché dans le vide
+		Menu.BeginDrag( Area, Index );
+	}
+
+	protected override void OnDrag( DragEvent e ) =>
+		Menu.UpdateDrag( (e.ScreenPosition.y - e.ScreenGrabPosition.y) / ScaleToScreen );
+
+	protected override void OnDragEnd( DragEvent e ) => Menu.EndDrag();
 	protected override void OnDragCancel( DragEvent e ) => Menu.CancelDrag();
 
 	protected override void OnDrop( PanelEvent e )

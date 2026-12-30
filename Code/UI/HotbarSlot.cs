@@ -43,6 +43,17 @@ public sealed class HotbarSlot : Panel
 		if ( Interactive ) Menu.BeginDrag( InventoryArea.Hands, Index );
 	}
 
+	protected override void OnDragStart( DragEvent e )
+	{
+		if ( !Interactive ) return;
+		Menu.CancelDrag(); // oublie un drag précédent lâché dans le vide
+		Menu.BeginDrag( InventoryArea.Hands, Index );
+	}
+
+	protected override void OnDrag( DragEvent e ) =>
+		Menu.UpdateDrag( (e.ScreenPosition.y - e.ScreenGrabPosition.y) / ScaleToScreen );
+
+	protected override void OnDragEnd( DragEvent e ) => Menu.EndDrag();
 	protected override void OnDragCancel( DragEvent e ) => Menu.CancelDrag();
 
 	protected override void OnDrop( PanelEvent e )
