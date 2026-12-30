@@ -1,0 +1,46 @@
+{
+  "Source": "items/water.item",
+  "Job": "d0ff9f72203d4359a5200fc8613a198d",
+  "Outputs": {
+    "items/water.item_c": {
+      "Size": 665,
+      "Time": 639341295375501136,
+      "Hash": "58193efec051b37e"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/icons/water.png",
+      "Exists": true,
+      "Checksum": 2924894774,
+      "Size": 4306,
+      "Time": 639341300773816337
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/water.item",
+      "Exists": true,
+      "Checksum": 2152692524,
+      "Size": 183,
+      "Time": 639341295367243259
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/water.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.06
+}

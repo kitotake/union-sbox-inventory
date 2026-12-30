@@ -1,0 +1,391 @@
+@using System.Linq
+@using Sandbox
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits PanelComponent
+
+<root>
+	@if ( IsOpen && Inventory?.View is { } view )
+	{
+		<div class="window">
+			<div class="header">
+				<label class="heading">Inventaire</label>
+				<div class="header-actions">
+					<button class="header-button" onclick=@Close>×</button>
+				</div>
+			</div>
+			<div class="inventory-scroll">
+				<div class="grid">
+					@for ( int i = 0; i < (view.Hands?.Length ?? 0); i++ )
+					{
+						<ItemSlot Menu=@this Area=@InventoryArea.Hands Index=@i Item=@view.Hands[i]
+							IsSelected=@(SelectedArea == InventoryArea.Hands && SelectedIndex == i)
+							IsActiveHand=@(Inventory.SelectedHand == i) />
+					}
+					@for ( int i = 0; i < (view.Bag?.Length ?? 0); i++ )
+					{
+						<ItemSlot Menu=@this Area=@InventoryArea.Pocket Index=@i Item=@view.Bag[i]
+							IsSelected=@(SelectedArea == InventoryArea.Pocket && SelectedIndex == i) />
+					}
+				</div>
+				@if ( view.BackpackEquipped )
+				{
+					<div class="extra-storage">
+						<div class="grid">
+							@for ( int i = 0; i < (view.Backpack?.Length ?? 0); i++ )
+							{
+								<ItemSlot Menu=@this Area=@InventoryArea.Backpack Index=@i Item=@view.Backpack[i]
+									IsSelected=@(SelectedArea == InventoryArea.Backpack && SelectedIndex == i) />
+							}
+						</div>
+					</div>
+				}
+				@if ( view.Chest != null )
+				{
+					<StoragePanel Menu=@this Area=@InventoryArea.Chest Slots=@view.Chest Title="Coffre" />
+				}
+			</div>
+			@if ( Current != null || Moving || !string.IsNullOrEmpty( Notice ) )
+			{
+			<div class="details">
+				@if ( Current is { } item )
+				{
+					<label class="item-name">@item.Label · @item.Quantity x</label>
+					<label class="muted">@item.Category · @item.Weight g / unité · max @item.MaxStack</label>
+					@if ( !string.IsNullOrEmpty( item.Description ) )
+					{
+						<label class="muted">@item.Description</label>
+					}
+				}
+				@if ( Moving )
+				{
+					<label class="notice">Choisissez une case de destination.</label>
+					<button class="small-button" onclick=@CancelMove>Annuler</button>
+				}
+				@if ( !string.IsNullOrEmpty( Notice ) )
+				{
+					<label class="notice">@Notice</label>
+				}
+			</div>
+			}
+			<div class="actions">
+				<button class=@ActionClass( CanUse ) onclick=@UseCurrent>▶ Utiliser</button>
+				<button class=@ActionClass( Current != null ) onclick=@StartMove>↔ Déplacer</button>
+				<button class=@ActionClass( CanSplit ) onclick=@OpenSplit>÷ Séparer</button>
+				<button class=@ActionClass( CanDrop ) onclick=@DropCurrent>↓ Jeter</button>
+			</div>
+			@if ( SplitOpen )
+			{
+				<div class="dialog">
+					<label class="item-name">Séparer la pile</label>
+					<div class="split-controls">
+						<button onclick=@Less>−</button>
+						<label class="split-count">@SplitQuantity</label>
+						<button onclick=@More>+</button>
+					</div>
+					<div class="split-controls">
+						<button onclick=@ConfirmSplit>Choisir la case</button>
+						<button onclick=@CancelSplit>Annuler</button>
+					</div>
+				</div>
+			}
+		</div>
+	}
+	else
+	{
+		<label class="hint">@OpenKey · Inventaire</label>
+	}
+	@if ( Inventory?.View?.Hands is { } hands )
+	{
+		<HotbarPanel Menu=@this Slots=@hands ActiveIndex=@Inventory.SelectedHand
+			Visible=@(IsOpen || HotbarShown) Interactive=@IsOpen Revision=@Inventory.Version />
+	}
+</root>
+
+@code
+{
+	[Property] public string OpenKey { get; set; } = "I";
+	[Property] public bool OpenOnStart { get; set; }
+	[Property] public float HotbarSeconds { get; set; } = 2.5f;
+	[Property] public bool HotbarMouseWheel { get; set; } = true;
+	public InventoryComponent Inventory { get; private set; }
+	public InventoryArea? SelectedArea { get; private set; }
+	public int SelectedIndex { get; private set; } = -1;
+	bool IsOpen;
+	bool SplitOpen;
+	bool Moving;
+	bool _hadChest;
+	int SplitQuantity = 1;
+	int _moveQuantity;
+	InventoryArea? _dragArea;
+	int _dragIndex;
+	SlotView _selectedSnapshot;
+	SlotView _dragSnapshot;
+	InventoryView _interactionView;
+	int _pendingRequest;
+	float _pendingSince;
+	float _noticeUntil;
+	string Notice;
+	bool Busy => _pendingRequest != 0;
+	bool HotbarShown => Inventory.IsValid() && RealTime.Now - Inventory.LastHandSelectionTime < HotbarSeconds;
+
+	protected override void OnStart() => IsOpen = OpenOnStart;
+
+	protected override void OnUpdate()
+	{
+		if ( !Inventory.IsValid() )
+			Inventory = Scene.GetAllComponents<InventoryComponent>().FirstOrDefault( x => !x.IsProxy );
+		UpdateActionFeedback();
+		if ( !Busy && SelectedArea is { } selected && At( selected, SelectedIndex ) != _selectedSnapshot )
+		{
+			ClearSelection();
+			ShowNotice( "La case a changé. Sélection annulée." );
+		}
+		if ( _dragArea is { } drag && At( drag, _dragIndex ) != _dragSnapshot )
+		{
+			CancelDrag();
+			ShowNotice( "La case a changé. Déplacement annulé." );
+		}
+		if ( Notice != null && RealTime.Now >= _noticeUntil ) Notice = null;
+		var hasChest = Inventory?.View?.Chest != null;
+		if ( hasChest && !_hadChest ) IsOpen = true;
+		_hadChest = hasChest;
+		if ( Input.Keyboard.Pressed( OpenKey ) )
+		{
+			if ( IsOpen ) Close();
+			else Open();
+		}
+		if ( !IsOpen && HotbarMouseWheel && !HotbarWheelSuppressed && Inventory.IsValid() && Input.MouseWheel.y != 0 )
+		{
+			int step = Input.MouseWheel.y > 0 ? -1 : 1;
+			Inventory.SelectHand( (Inventory.SelectedHand + step + InventoryComponent.HandCount) % InventoryComponent.HandCount );
+		}
+		Mouse.Visibility = IsOpen ? MouseVisibility.Visible : MouseVisibility.Auto;
+	}
+
+	/// <summary>À activer lorsqu'un autre système utilise la molette.</summary>
+	public bool HotbarWheelSuppressed { get; set; }
+
+	void ShowNotice( string message )
+	{
+		Notice = message;
+		_noticeUntil = RealTime.Now + 3f;
+	}
+
+	void UpdateActionFeedback()
+	{
+		if ( !Busy ) return;
+		var feedback = Inventory?.LastFeedback;
+		if ( feedback != null && feedback.RequestId == _pendingRequest )
+		{
+			_pendingRequest = 0;
+			var outcome = feedback.Outcome;
+			if ( outcome.Result == TransferResult.Ok )
+			{
+				ClearSelection();
+				ShowNotice( feedback.Action switch
+				{
+					InventoryAction.Move => "Objet déplacé",
+					InventoryAction.Use => "Objet utilisé",
+					InventoryAction.Drop => "Objet jeté",
+					_ => "Action effectuée"
+				} );
+			}
+			else if ( outcome.Result == TransferResult.Partial )
+			{
+				if ( SelectedArea is { } area ) _selectedSnapshot = At( area, SelectedIndex );
+				ShowNotice( $"Quantité transférée partiellement · {outcome.Moved} / {outcome.Requested}" );
+			}
+			else ShowNotice( ResultMessage( outcome.Result ) );
+		}
+		else if ( RealTime.Now - _pendingSince > 8f )
+		{
+			_pendingRequest = 0;
+			ShowNotice( "Aucune réponse. Vérifiez la case avant de réessayer." );
+		}
+	}
+
+	static string ResultMessage( TransferResult result ) => result switch
+	{
+		TransferResult.StackFull => "Case pleine",
+		TransferResult.TooHeavy => "Poids maximal atteint",
+		TransferResult.Changed => "La case a changé",
+		TransferResult.NotUsable => "Impossible d’utiliser cet objet",
+		TransferResult.NoDropPosition => "Aucun emplacement libre pour déposer cet objet",
+		_ => "Impossible de déplacer cet objet"
+	};
+
+	public void SelectHotbarSlot( int index )
+	{
+		if ( Moving ) { SelectSlot( InventoryArea.Hands, index ); return; }
+		Inventory?.SelectHand( index );
+		SelectSlot( InventoryArea.Hands, index );
+	}
+
+	public SlotView[] SlotsFor( InventoryArea area ) => area switch
+	{
+		InventoryArea.Hands => Inventory?.View?.Hands,
+		InventoryArea.Pocket => Inventory?.View?.Bag,
+		InventoryArea.Backpack => Inventory?.View?.Backpack,
+		InventoryArea.Chest => Inventory?.View?.Chest,
+		_ => null
+	};
+
+	SlotView At( InventoryArea area, int index )
+	{
+		var slots = SlotsFor( area );
+		return slots != null && index >= 0 && index < slots.Length ? slots[index] : null;
+	}
+
+	SlotView Current => SelectedArea is { } area ? At( area, SelectedIndex ) : null;
+	bool CanUse => Current?.Usable == true && SelectedArea != InventoryArea.Chest
+		&& !(Current.EquipsBackpack && Inventory.View.BackpackOwned);
+	bool CanSplit => Current?.CanSplit == true && Current.Quantity > 1;
+	bool CanDrop => Current != null && SelectedArea != InventoryArea.Chest;
+	string ActionClass( bool enabled ) => enabled ? "action" : "action disabled";
+
+	void ClearSelection()
+	{
+		SelectedArea = null;
+		SelectedIndex = -1;
+		_selectedSnapshot = null;
+		Moving = SplitOpen = false;
+		CancelDrag();
+		_dragSnapshot = null;
+	}
+
+	public void SelectSlot( InventoryArea area, int index )
+	{
+		if ( Busy ) return;
+		_dragArea = null;
+		Notice = null;
+		if ( Moving ) { DropOn( area, index ); return; }
+		if ( At( area, index ) == null ) { ClearSelection(); return; }
+		SelectedArea = area;
+		SelectedIndex = index;
+		_selectedSnapshot = At( area, index );
+		SplitOpen = false;
+	}
+
+	int RevisionAt( InventoryView view, InventoryArea area, int index )
+	{
+		var revisions = area switch
+		{
+			InventoryArea.Hands => view?.HandsRevisions,
+			InventoryArea.Pocket => view?.BagRevisions,
+			InventoryArea.Backpack => view?.BackpackRevisions,
+			InventoryArea.Chest => view?.ChestRevisions,
+			_ => null
+		};
+		return revisions != null && index >= 0 && index < revisions.Length ? revisions[index] : -1;
+	}
+
+	public void BeginDrag( InventoryArea area, int index )
+	{
+		if ( Busy || At( area, index ) == null ) return;
+		if ( !_dragArea.HasValue ) _interactionView = Inventory?.View;
+		_dragArea = area;
+		_dragIndex = index;
+		_dragSnapshot ??= At( area, index );
+	}
+
+	public void CancelDrag() { _dragArea = null; _dragSnapshot = null; _interactionView = null; }
+
+	public void DropOn( InventoryArea area, int index )
+	{
+		if ( Busy ) return;
+		var sourceArea = _dragArea ?? (Moving ? SelectedArea : null);
+		int sourceIndex = _dragArea.HasValue ? _dragIndex : SelectedIndex;
+		if ( sourceArea is not { } from ) return;
+		var item = At( from, sourceIndex );
+		var snapshot = _dragArea.HasValue ? _dragSnapshot : _selectedSnapshot;
+		if ( item == null || item != snapshot )
+		{
+			ClearSelection();
+			ShowNotice( "La case a changé. Déplacement annulé." );
+			return;
+		}
+		if ( from == area && sourceIndex == index ) { CancelDrag(); Moving = false; return; }
+		int targetRevision = RevisionAt( _interactionView, area, index );
+		if ( targetRevision < 0 || targetRevision != RevisionAt( Inventory?.View, area, index ) )
+		{
+			CancelDrag(); Moving = false;
+			ShowNotice( "La case de destination a changé. Déplacement annulé." );
+			return;
+		}
+		int quantity = _dragArea.HasValue ? item.Quantity : _moveQuantity;
+		SelectedArea = from;
+		SelectedIndex = sourceIndex;
+		_selectedSnapshot = item;
+		CancelDrag();
+		Moving = false;
+		_pendingRequest = Inventory.Move( from, sourceIndex, area, index, quantity, item.Id, item.Revision, targetRevision );
+		_pendingSince = RealTime.Now;
+	}
+
+	void UseCurrent()
+	{
+		if ( CanUse ) UseSlot( SelectedArea.Value, SelectedIndex );
+	}
+
+	public void UseSlot( InventoryArea area, int index )
+	{
+		if ( Busy ) return;
+		var item = At( area, index );
+		if ( item?.Usable != true || area == InventoryArea.Chest ||
+			(item.EquipsBackpack && Inventory.View.BackpackOwned) ) return;
+		SelectedArea = area;
+		SelectedIndex = index;
+		_selectedSnapshot = item;
+		_pendingRequest = Inventory.Use( index, item.Id, area, item.Revision );
+		_pendingSince = RealTime.Now;
+	}
+
+	void StartMove()
+	{
+		if ( Busy || Current == null ) return;
+		_interactionView = Inventory?.View;
+		_moveQuantity = Current.Quantity;
+		Moving = true;
+		Notice = null;
+	}
+
+	void OpenSplit() { if ( !Busy && CanSplit ) { SplitQuantity = 1; SplitOpen = true; } }
+	void Less() => SplitQuantity = System.Math.Max( 1, SplitQuantity - 1 );
+	void More() => SplitQuantity = System.Math.Min( Current?.Quantity - 1 ?? 1, SplitQuantity + 1 );
+	void CancelSplit() => SplitOpen = false;
+	void ConfirmSplit()
+	{
+		if ( !CanSplit ) { SplitOpen = false; return; }
+		_moveQuantity = SplitQuantity;
+		_interactionView = Inventory?.View;
+		SplitOpen = false;
+		Moving = true;
+	}
+	void CancelMove() { Moving = false; _interactionView = null; }
+	void DropCurrent()
+	{
+		if ( !CanDrop || Busy || Current != _selectedSnapshot ) return;
+		_pendingRequest = Inventory.Drop( SelectedArea.Value, SelectedIndex, Current.Id, Current.Revision );
+		_pendingSince = RealTime.Now;
+	}
+	public void Open() => IsOpen = true;
+	public void Close()
+	{
+		IsOpen = false;
+		_pendingRequest = 0;
+		Notice = null;
+		ClearSelection();
+		if ( _hadChest && Inventory.IsValid() ) Inventory.RequestClose();
+	}
+
+	protected override int BuildHash()
+	{
+		var hash = new System.HashCode();
+		hash.Add( IsOpen ); hash.Add( Inventory?.Version ); hash.Add( SelectedArea ); hash.Add( SelectedIndex );
+		hash.Add( SplitOpen );
+		hash.Add( Moving ); hash.Add( SplitQuantity ); hash.Add( Notice ); hash.Add( Inventory?.SelectedHand ); hash.Add( Busy );
+		hash.Add( HotbarShown );
+		return hash.ToHashCode();
+	}
+}

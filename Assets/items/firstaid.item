@@ -1,0 +1,1 @@
+{"Id":"firstaid","Label":"Trousse de soin","Description":"Une trousse de premiers soins.","IconPath":"icons/firstaid.png","Category":"Médecine","MaxStack":5,"Weight":800,"Usable":true,"CanSplit":true}

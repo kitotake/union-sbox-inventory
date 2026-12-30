@@ -1,0 +1,1 @@
+{"Id":"water","Label":"Eau","Description":"Une bouteille d’eau potable.","IconPath":"icons/water.png","Category":"Boisson","MaxStack":10,"Weight":500,"Usable":true,"CanSplit":true}

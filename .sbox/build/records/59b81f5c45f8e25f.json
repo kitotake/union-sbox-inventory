@@ -1,0 +1,39 @@
+{
+  "Source": "items/phone.item",
+  "Job": "cd49418b63ad45ce8e31ac70339015b9",
+  "Outputs": {
+    "items/phone.item_c": {
+      "Size": 638,
+      "Time": 639341300684307087,
+      "Hash": "3b33c5d555e7d998"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/phone.item",
+      "Exists": true,
+      "Checksum": 1155934349,
+      "Size": 207,
+      "Time": 639341300673116290
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/phone.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.07
+}

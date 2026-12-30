@@ -1,0 +1,57 @@
+{
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/water.item": {
+    "WriteTime": "2026-12-29T08:25:36.7243259Z",
+    "Length": 183,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/bread.item": {
+    "WriteTime": "2026-12-29T08:25:36.9137202Z",
+    "Length": 174,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/radio.item": {
+    "WriteTime": "2026-12-29T08:34:27.5032656Z",
+    "Length": 197,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/scenes/union_dxrp.scene": {
+    "WriteTime": "2026-12-29T21:34:38.1873915Z",
+    "Length": 9904,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/phone.item": {
+    "WriteTime": "2026-12-29T08:34:27.311629Z",
+    "Length": 207,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/backpack.item": {
+    "WriteTime": "2026-12-29T08:31:49.5170805Z",
+    "Length": 246,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/scenes/minimal.scene": {
+    "WriteTime": "2026-12-29T21:13:12.430068Z",
+    "Length": 44303,
+    "Packages": [
+      "defqwop.survivalbackpackprop#206408",
+      "facepunch.catwalk_ladder_a#48203",
+      "facepunch.sconce_wall_light#442016",
+      "titanovsky.hamburger#53768"
+    ]
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/addons/union/union-inventory/union-inventory.dxaddon": {
+    "WriteTime": "2026-12-29T19:58:44.3315767Z",
+    "Length": 395,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/keys.item": {
+    "WriteTime": "2026-12-29T08:34:27.6906942Z",
+    "Length": 198,
+    "Packages": []
+  },
+  "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/items/firstaid.item": {
+    "WriteTime": "2026-12-29T08:34:27.0987427Z",
+    "Length": 202,
+    "Packages": []
+  }
+}

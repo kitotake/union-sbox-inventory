@@ -1,0 +1,39 @@
+{
+  "Source": "items/radio.item",
+  "Job": "93867fbd7f5e44a5be6f0311e85f7991",
+  "Outputs": {
+    "items/radio.item_c": {
+      "Size": 612,
+      "Time": 639341300684291943,
+      "Hash": "51c12df01094d153"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/radio.item",
+      "Exists": true,
+      "Checksum": 1631304526,
+      "Size": 197,
+      "Time": 639341300675032656
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/radio.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.06
+}

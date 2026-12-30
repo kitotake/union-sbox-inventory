@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<AssemblyName>union_sbox_inventory</AssemblyName>
+		<PackageId>union_sbox_inventory</PackageId>
+		<LangVersion>15</LangVersion>
+		<NoWarn>1701;1702;1591;</NoWarn>
+		<WarningsAsErrors></WarningsAsErrors>
+		<TreatWarningsAsErrors>False</TreatWarningsAsErrors>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<DefineConstants>SANDBOX</DefineConstants>
+		<AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+		<OutputPath>../../../../../../../SteamLibrary/steamapps/common/sbox/.vs/output/</OutputPath>
+		<DocumentationFile>../../../../../../../SteamLibrary/steamapps/common/sbox/.vs/output/union_sbox_inventory.xml</DocumentationFile>
+		<RootNamespace>Sandbox</RootNamespace>
+		<Nullable>disable</Nullable>
+		<SandboxHostMigration>true</SandboxHostMigration>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" />
+		<Using Include="Microsoft.AspNetCore.Components" />
+		<Using Include="Microsoft.AspNetCore.Components.Rendering" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Analyzer Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.CodeUpgrader.dll"/> 
+		<Analyzer Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Generator.dll"/> 
+		<CompilerVisibleProperty Include="SandboxHostMigration" />
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.System.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Engine.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Graphics.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.UI.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Projects.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Filesystem.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Reflection.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Sandbox.Mounting.dll"/> 
+		<Reference Include="../../../../../../../SteamLibrary/steamapps/common/sbox/bin/managed/Microsoft.AspNetCore.Components.dll"/> 
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="D:\NEW\Gameplay\sbox\union-rp\resources\union-sbox-inventory\.sbox\bin\package.dxura.rp.dll" />
+	</ItemGroup>
+
+</Project>

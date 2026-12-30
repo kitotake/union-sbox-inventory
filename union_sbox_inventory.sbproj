@@ -1,0 +1,34 @@
+{
+  "Title": "union-sbox-inventory",
+  "Type": "addon",
+  "Org": "local",
+  "OrgTitle": null,
+  "Ident": "union_sbox_inventory",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": "scripts/*",
+  "PublishUsedAssetsOnly": false,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": null,
+  "IsStandaloneOnly": false,
+  "AI": {
+    "EnableMcpCommunication": true
+  },
+  "Metadata": {
+    "MaxPlayers": 64,
+    "MinPlayers": 1,
+    "TickRate": 50,
+    "GameNetworkType": "Multiplayer",
+    "MapSelect": "Unrestricted",
+    "MapList": [
+      "thieves.rpdowntown3t"
+    ],
+    "RankType": "None",
+    "PerMapRanking": false,
+    "LeaderboardType": "None",
+    "CsProjName": "",
+    "StartupScene": "scenes/union_dxrp.scene",
+    "ParentPackage": "dxura.rp"
+  }
+}

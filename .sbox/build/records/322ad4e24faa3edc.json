@@ -1,0 +1,39 @@
+{
+  "Source": "items/firstaid.item",
+  "Job": "8421227816d349ea8d33292f43958685",
+  "Outputs": {
+    "items/firstaid.item_c": {
+      "Size": 637,
+      "Time": 639341300683533031,
+      "Hash": "c1a7bdd6fce4ed2e"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/firstaid.item",
+      "Exists": true,
+      "Checksum": 865995458,
+      "Size": 202,
+      "Time": 639341300670987427
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/firstaid.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.07
+}

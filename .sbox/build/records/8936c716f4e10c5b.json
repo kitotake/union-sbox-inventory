@@ -1,0 +1,39 @@
+{
+  "Source": "items/backpack.item",
+  "Job": "02a7605ba71a4f5d8b78a6319dc66de4",
+  "Outputs": {
+    "items/backpack.item_c": {
+      "Size": 689,
+      "Time": 639341299138490866,
+      "Hash": "373170b66987a856"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/backpack.item",
+      "Exists": true,
+      "Checksum": 92046654,
+      "Size": 246,
+      "Time": 639341299095170805
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/backpack.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.07
+}

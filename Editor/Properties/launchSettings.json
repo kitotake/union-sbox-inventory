@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Editor": {
+      "commandName": "Executable",
+      "executablePath": "../../../../../../../SteamLibrary/steamapps/common/sbox/sbox-dev.exe",
+      "commandLineArgs": "-project \u0022D:\\NEW\\Gameplay\\sbox\\union-rp\\resources\\union-sbox-inventory\\union_sbox_inventory.sbproj\u0022",
+      "workingDirectory": "$(MSBuildProjectDirectory)"
+    }
+  }
+}

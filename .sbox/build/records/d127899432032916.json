@@ -1,0 +1,46 @@
+{
+  "Source": "items/bread.item",
+  "Job": "05196c7342ad4fa2a8e8ac2dbfbad81e",
+  "Outputs": {
+    "items/bread.item_c": {
+      "Size": 653,
+      "Time": 639341295374667343,
+      "Hash": "9ed1794dc1863c38"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/icons/bread.png",
+      "Exists": true,
+      "Checksum": 4267056443,
+      "Size": 7412,
+      "Time": 639341300773932577
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/bread.item",
+      "Exists": true,
+      "Checksum": 2402568092,
+      "Size": 174,
+      "Time": 639341295369137202
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/bread.item_d",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0.1
+}

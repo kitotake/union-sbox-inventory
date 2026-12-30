@@ -1,0 +1,17 @@
+{
+  "AddonId": "b149fd0b-63c7-444e-bfe9-05fd93917863",
+  "Name": "Union Inventory",
+  "Description": "Base de l’addon d’inventaire Union pour DXRP.",
+  "InjectInEditor": true,
+  "GlobalConfigType": "",
+  "GlobalBaseConfig": "{}",
+  "Contents": [],
+  "Permissions": [],
+  "Suggestions": {
+    "Jobs": [],
+    "Content": [],
+    "MarketItems": []
+  },
+  "__references": [],
+  "__version": 0
+}

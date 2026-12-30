@@ -1,0 +1,46 @@
+{
+  "Source": "scenes/minimal.scene",
+  "Job": "33c58139d72940d090b04263501d20f2",
+  "Outputs": {
+    "scenes/minimal.scene_c": {
+      "Size": 28432,
+      "Time": 639341755925349694,
+      "Hash": "6eb24256d67f469b"
+    }
+  },
+  "Inputs": [
+    {
+      "Path": "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/scenes/minimal.scene",
+      "Exists": true,
+      "Checksum": 749769311,
+      "Size": 44303,
+      "Time": 639341755924300680
+    },
+    {
+      "Path": "D:/NEW/Gameplay/sbox/union-rp/resources/union-sbox-inventory/Assets/scenes/minimal.scene_d",
+      "Exists": true,
+      "Checksum": 4059894810,
+      "Size": 48,
+      "Time": 639341755924300680
+    },
+    {
+      "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/scenes/minimal_scene_data/baked.input",
+      "Exists": false,
+      "Checksum": 0,
+      "Size": -1,
+      "Time": -1
+    }
+  ],
+  "Special": [
+    {
+      "Compiler": "ResourceCompiler",
+      "Data": 0,
+      "Name": "Compiled reads recorded",
+      "Fingerprint": 1
+    }
+  ],
+  "Arguments": {},
+  "Prerequisites": [],
+  "ChangedWhileCompiling": false,
+  "Seconds": 0
+}

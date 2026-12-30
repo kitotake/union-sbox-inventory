@@ -1,0 +1,1 @@
+{"Id":"phone","Label":"Téléphone","Description":"Un téléphone portable.","IconPath":"icons/phone.png","Category":"Appareil","MaxStack":1,"Weight":180,"Usable":true,"CanSplit":false,"ConsumeOnUse":false}

@@ -1,0 +1,23 @@
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits Panel
+
+<root class="storage">
+	<label class="title">@Title</label>
+	<div class="grid">
+		@for ( int i = 0; i < (Slots?.Length ?? 0); i++ )
+		{
+			<ItemSlot Menu=@Menu Area=@Area Index=@i Item=@Slots[i] IsSelected=@(Menu.SelectedArea == Area && Menu.SelectedIndex == i)
+				IsActiveHand=@(Area == InventoryArea.Hands && Menu.Inventory.SelectedHand == i) />
+		}
+	</div>
+</root>
+
+@code
+{
+	public InventoryPanel Menu { get; set; }
+	public string Title { get; set; }
+	public SlotView[] Slots { get; set; }
+	public InventoryArea Area { get; set; }
+	protected override int BuildHash() => System.HashCode.Combine( Menu?.Inventory?.Version, Menu?.SelectedArea, Menu?.SelectedIndex, Title );
+}

@@ -1,0 +1,25 @@
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits Panel
+
+<root>
+	<div class=@BarClass>
+		@for ( int i = 0; i < (Slots?.Length ?? 0); i++ )
+		{
+			<HotbarSlot Menu=@Menu Index=@i Item=@Slots[i] Active=@(ActiveIndex == i) Interactive=@Interactive />
+		}
+	</div>
+</root>
+
+@code
+{
+	public InventoryPanel Menu { get; set; }
+	public SlotView[] Slots { get; set; }
+	public int ActiveIndex { get; set; }
+	public bool Visible { get; set; }
+	public bool Interactive { get; set; }
+	public int Revision { get; set; }
+	string BarClass => "hotbar" + (Visible ? " is-visible" : "") + (Interactive ? " interactive" : "");
+
+	protected override int BuildHash() => System.HashCode.Combine( ActiveIndex, Visible, Interactive, Revision );
+}

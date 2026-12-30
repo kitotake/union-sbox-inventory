@@ -1,0 +1,1 @@
+{"Id":"keys","Label":"Clés","Description":"Un trousseau de clés.","IconPath":"icons/keys.png","Category":"Accessoire","MaxStack":1,"Weight":80,"Usable":true,"CanSplit":false,"ConsumeOnUse":false}

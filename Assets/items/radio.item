@@ -1,0 +1,1 @@
+{"Id":"radio","Label":"Radio","Description":"Une radio portative.","IconPath":"icons/radio.png","Category":"Appareil","MaxStack":1,"Weight":450,"Usable":true,"CanSplit":false,"ConsumeOnUse":false}

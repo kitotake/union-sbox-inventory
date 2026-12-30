@@ -1,0 +1,1 @@
+{"Id":"backpack","Label":"Backpack","Description":"Équipe un sac à dos et ajoute six places de stockage.","IconPath":"icons/backpack.png","Category":"Équipement","MaxStack":1,"Weight":1000,"Usable":true,"CanSplit":false,"EquipsBackpack":true}

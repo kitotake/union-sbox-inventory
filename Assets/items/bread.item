@@ -1,0 +1,1 @@
+{"Id":"bread","Label":"Pain","Description":"Une miche de pain.","IconPath":"icons/bread.png","Category":"Nourriture","MaxStack":5,"Weight":300,"Usable":true,"CanSplit":true}

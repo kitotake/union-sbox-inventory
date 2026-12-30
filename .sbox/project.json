@@ -1,0 +1,147 @@
+{
+  "LocalAssetBrowser.History": {
+    "Value": "[\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\Assets\u0022,\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\ui\u0022,\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\ui\\\\src\u0022,\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\tests\\\\Core.Tests\u0022,\u0022@everything\u0022]",
+    "Timeout": 1801188558,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.HistoryIdx": {
+    "Value": "4",
+    "Timeout": 1801188558,
+    "DeleteAt": 0
+  },
+  "editor.openscenes": {
+    "Value": "[\u0022scenes/minimal.scene\u0022,\u0022scenes/union_dxrp.scene\u0022]",
+    "Timeout": 1801175401,
+    "DeleteAt": 0
+  },
+  "editor.activescene": {
+    "Value": "\u0022scenes/minimal.scene\u0022",
+    "Timeout": 1801175401,
+    "DeleteAt": 0
+  },
+  "scenes/minimal.scene.Viewport0": {
+    "Value": "{\u0022CameraPosition\u0022:\u0022-405.279724,-630.426941,122.365562\u0022,\u0022CameraRotation\u0022:\u00220.0137421517,0.155836478,-0.0867606923,0.983869314\u0022,\u0022CameraOrthoHeight\u0022:1000,\u0022CameraOrtho\u0022:false}",
+    "Timeout": 1801188708,
+    "DeleteAt": 0
+  },
+  "SceneView.Viewport0.Settings": {
+    "Value": "{\u0022CameraPosition\u0022:\u0022-405.279724,-630.426941,122.365562\u0022,\u0022CameraRotation\u0022:\u00220.0137421517,0.155836478,-0.0867606923,0.983869314\u0022,\u0022View\u0022:0,\u0022RenderMode\u0022:0,\u0022WireframeMode\u0022:false,\u0022Shading\u0022:0,\u0022EnablePostProcessing\u0022:true,\u0022EnablePrefabLighting\u0022:true,\u0022ShowSkyIn2D\u0022:true,\u0022ShowGrid\u0022:true,\u0022GridOpacity\u0022:0.2,\u0022GridAxis\u0022:0,\u0022CameraOrthoHeight\u0022:1000}",
+    "Timeout": 1801188708,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.Model.History": {
+    "Value": "[\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\Assets\u0022,\u0022D:\\\\SteamLibrary\\\\steamapps\\\\common\\\\sbox\\\\core\\\\models\\\\dev\u0022,\u0022D:\\\\SteamLibrary\\\\steamapps\\\\common\\\\sbox\\\\core\\\\models\\\\dev\u0022]",
+    "Timeout": 1801170359,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.Model.HistoryIdx": {
+    "Value": "2",
+    "Timeout": 1801170359,
+    "DeleteAt": 0
+  },
+  "CloudBrowser.Model..ViewMode": {
+    "Value": "3",
+    "Timeout": 1801115475,
+    "DeleteAt": 0
+  },
+  "CloudBrowser.Model..ShowJunkFiles": {
+    "Value": "false",
+    "Timeout": 1801115475,
+    "DeleteAt": 0
+  },
+  "CloudBrowser.Model..HideNonAssets": {
+    "Value": "false",
+    "Timeout": 1801115475,
+    "DeleteAt": 0
+  },
+  "CloudBrowser.Model..ShowRecursiveFiles": {
+    "Value": "false",
+    "Timeout": 1801115475,
+    "DeleteAt": 0
+  },
+  "ProjectSettings.LastCategory": {
+    "Value": "Project",
+    "Timeout": 1801171377,
+    "DeleteAt": 0
+  },
+  "Window.SboxSceneEditor.Dock": {
+    "Value": "AAAEb3jajVTfU8IwDH73r8jtHQfWX9yNcQiHcieKAvpctwg9SsO1ZaLnH28HCGPA9GlN8vX7kjRZUF9MJSSojSBV8yqnZQ9QRRQLNap5w0G7dO3Vw\u002BDJNuKEqwjjFkUTF\u002Bt/GotTeNlc9GBoUGftJinLhXKelYnKai5fRTxCW/N2TC8MNmhoS\u002BJ2KV92/v5MCmud\u002B1ELd8VFUvrvlH6uHA9zmIZGDgP\u002Bthaaa41p6E6g5joafzrISgce\u002BBSzAWhKMhinUn4Y\u002BCnRMcnSfyR3q3Kl8NESkUsgBzuUREbgLCtAypDEPGHDGHe\u002B0fThHiFHuKu8vv\u002BXZjWj2aVEIHT5xFHn6FqYwIBImi1hZU\u002BzISVFyy4Wwm57Q3hGQ3MdYSGwh/qd9DQdxyJYHyVGqSr00RYSDlVMhfEO9LjC4iq7YpFt/QFApo27sN\u002B5E19owsvKBbAKgzIE/srjvuuJPDoWHWVmrljae6BtoGAo7sVonG7ckXVYJsHYOVSrV8AYO5iYv1lgdz7yuwhPfgBwk3F8",
+    "Timeout": 1801175401,
+    "DeleteAt": 0
+  },
+  "SceneView.Layout": {
+    "Value": "{\u0022Layout\u0022:0,\u0022SplitterState\u0022:[]}",
+    "Timeout": 1801175402,
+    "DeleteAt": 0
+  },
+  "gizmo.settings": {
+    "Value": "{\u0022EditMode\u0022:\u0022position\u0022,\u0022Selection\u0022:true,\u0022ViewMode\u0022:\u00223d\u0022,\u0022GizmosEnabled\u0022:true,\u0022GizmoScale\u0022:1,\u0022WorldSpaceGizmos\u0022:false,\u0022GizmoDepthTest\u0022:false,\u0022GizmoRenderDistance\u0022:0,\u0022GridSpacing\u0022:32,\u0022SnapToGrid\u0022:false,\u0022SnapToAngles\u0022:true,\u0022AngleSpacing\u0022:15,\u0022GlobalSpace\u0022:false,\u0022DebugActionGraphs\u0022:false,\u0022DisabledGizmos\u0022:{}}",
+    "Timeout": 1801175402,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.ViewMode": {
+    "Value": "0",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.ShowJunkFiles": {
+    "Value": "false",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.HideNonAssets": {
+    "Value": "false",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.ShowRecursiveFiles": {
+    "Value": "false",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.Search": {
+    "Value": "\u0022game.scene\u0022",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.ActiveTags": {
+    "Value": "\u0022\u0022",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.ExcludedTags": {
+    "Value": "\u0022\u0022",
+    "Timeout": 1801166460,
+    "DeleteAt": 0
+  },
+  "scenes/game.scene.Viewport0": {
+    "Value": "{\u0022CameraPosition\u0022:\u0022-1429.28918,775.331543,231.317795\u0022,\u0022CameraRotation\u0022:\u0022-0.0150845051,-0.0157574862,-0.691348314,0.722192228\u0022,\u0022CameraOrthoHeight\u0022:1000,\u0022CameraOrtho\u0022:false}",
+    "Timeout": 1801168782,
+    "DeleteAt": 0
+  },
+  "LastSaveLocation.scene": {
+    "Value": "D:\\NEW\\Gameplay\\sbox\\union-rp\\resources\\union-sbox-inventory\\Assets\\scenes",
+    "Timeout": 1801168799,
+    "DeleteAt": 0
+  },
+  "scenes/union_dxrp.scene.Viewport0": {
+    "Value": "{\u0022CameraPosition\u0022:\u0022-861.693848,715.79895,347.342499\u0022,\u0022CameraRotation\u0022:\u00220.0914967805,0.00127753802,-0.995707512,0.013902721\u0022,\u0022CameraOrthoHeight\u0022:1000,\u0022CameraOrtho\u0022:false}",
+    "Timeout": 1801188708,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.Material.History": {
+    "Value": "[\u0022D:\\\\NEW\\\\Gameplay\\\\sbox\\\\union-rp\\\\resources\\\\union-sbox-inventory\\\\Assets\u0022]",
+    "Timeout": 1801170461,
+    "DeleteAt": 0
+  },
+  "LocalAssetBrowser.Material.HistoryIdx": {
+    "Value": "0",
+    "Timeout": 1801170461,
+    "DeleteAt": 0
+  },
+  ".Viewport0": {
+    "Value": "{\u0022CameraPosition\u0022:\u0022-270.717743,-621.159668,99.1957397\u0022,\u0022CameraRotation\u0022:\u00220.037483681,0.0352741219,-0.727279663,0.684408486\u0022,\u0022CameraOrthoHeight\u0022:1000,\u0022CameraOrtho\u0022:false}",
+    "Timeout": 1801170711,
+    "DeleteAt": 0
+  }
+}
