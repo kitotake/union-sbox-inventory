@@ -4,7 +4,7 @@ L’interface native utilise C#, Razor et SCSS. Les anciens dossiers `lua/` et `
 
 ## Utilisation
 
-Ouvrir `union_sbox_inventory.sbproj` dans s&box et lancer `scenes/minimal.scene`. L’inventaire de démonstration s’ouvre au démarrage. Tab l’ouvre et le ferme via l’action `Score`.
+Ouvrir `union_sbox_inventory.sbproj` dans s&box et lancer `scenes/minimal.scene`. L’inventaire de démonstration s’ouvre au démarrage. La touche `I` (propriété `OpenKey`) l’ouvre et le ferme.
 
 - Les cases 1 à 9 sont les mains. Les touches 1 à 9 changent la sélection rapide.
 - La hotbar affiche ces mêmes 9 cases en bas de l’écran. La case active s’agrandit et affiche le nom de l’objet.
@@ -16,6 +16,10 @@ Ouvrir `union_sbox_inventory.sbproj` dans s&box et lancer `scenes/minimal.scene`
 - Les quantités sont toujours affichées. L’équipement du sac se fait par un objet prévu à cet effet ou via l’API du joueur.
 
 Les captures de la scène de test se trouvent dans `docs/inventory-preview.png` et `docs/hotbar-preview.png`.
+
+## Objets DXRP
+
+Équipements et entités du mode de jeu sont intégrés au catalogue. Poids à saisir, commandes, règles de mort et d'arrestation, API pour les addons : voir `docs/API_ITEMS.md`. Sous DXRP, la barre se sélectionne avec Alt + 1 à 9.
 
 ## Configuration
 
@@ -38,7 +42,7 @@ Pour les objets jetés, définir `DropPrefab` ou `WorldModel` sur la ressource. 
 - `ItemUsed` permet au gamemode d’appliquer l’effet d’un objet utilisé.
 - `StorageComponent` conserve le fonctionnement des coffres.
 
-Les données sont conservées en mémoire. La persistance et l’intégration au gamemode Union RP restent à brancher.
+La persistance est active dès qu’un personnage est chargé. L’intégration à Union RP et DXRP reste à terminer : voir [docs/INTEGRATION_ET_API.md](docs/INTEGRATION_ET_API.md) et [docs/SAUVEGARDES.md](docs/SAUVEGARDES.md).
 
 ## Base DXRP
 
@@ -59,8 +63,26 @@ charger l’élément Workshop et le mode de jeu de test doit référencer la r�
 
 ## Vérification
 
-Depuis la racine du projet, lancer `dotnet run --project tests/Core.Tests` pour les tests des transferts et des limites de pile.
+Depuis la racine, avec le SDK .NET 11 :
+
+```
+dotnet run --project tests/Core.Tests
+dotnet run --project tests/Game.Tests
+dotnet run --project tests/Inventory.Functional.Tests
+dotnet run --project tests/Dxrp.Tests
+dotnet run --project tests/DxrpItems.Tests
+```
+
+Avec un SDK plus ancien, définir la variable d’environnement `TestFramework=net8.0`. Ces tests ne remplacent pas une compilation s&box.
+
+## Chemins de compilation
+
+s&box est cherché dans `SBOX_PATH`, puis dans la bibliothèque Steam relative au projet, puis dans l’installation par défaut. L’assembly DXRP est pris dans `.sbox/bin` ou via `DxrpAssembly`. s&box peut régénérer les `.csproj` à l’ouverture : vérifier alors ces chemins.
 
 ## Passerelle d’objets et sacs à dos
 
 Objets natifs, fournisseurs externes et trois modèles de sacs : voir `docs/RAPPORT_PASSERELLE_SACS.md`. Le sac de base a 6 cases, les autres 12 et 24.
+
+## Correctifs d’audit
+
+Voir [docs/CORRECTIFS_PHASE_A_B.md](docs/CORRECTIFS_PHASE_A_B.md) : accès aux coffres, chargement du personnage et interface d’économie ont changé.

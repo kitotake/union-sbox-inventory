@@ -1,0 +1,6 @@
+{
+  "Version": 1,
+  "Items": {
+    "bread": { "Source": "union", "SourceId": "bread", "Label": "Pain" }
+  }
+}

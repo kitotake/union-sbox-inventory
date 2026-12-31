@@ -1,0 +1,936 @@
+{
+  "__guid": "9f832399-4887-46b0-8f21-2ee284f538e2",
+  "GameObjects": [
+    {
+      "__guid": "393f6551-fd60-4cfa-b6fb-856e29538e4c",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Scene Information",
+      "Position": "0,0,125.589378",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.SceneInformation",
+          "__guid": "700d28ff-7595-4b47-b67f-8f31c7e7966e",
+          "__enabled": true,
+          "Flags": 0,
+          "Author": null,
+          "Changes": null,
+          "Description": "",
+          "Group": null,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "SceneTags": "",
+          "Title": "minimal",
+          "Version": null
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "bfc59c12-1ed2-4f91-8956-a95a315eac3c",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Sun",
+      "Position": "-451.759583,-277.599915,441.049042",
+      "Rotation": "-0.0729314983,0.482239604,0.130543306,0.863182724",
+      "Scale": "1,1,1",
+      "Tags": "light_directional,light",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.DirectionalLight",
+          "__guid": "165ad527-b781-43ed-9921-98a34ce6cbf3",
+          "__enabled": true,
+          "Flags": 0,
+          "__version": 1,
+          "AnimationCurve": [
+            {
+              "x": 0,
+              "y": 0,
+              "in": 0,
+              "out": 0,
+              "mode": "Mirrored"
+            },
+            {
+              "x": 0.5,
+              "y": 1,
+              "in": 0,
+              "out": 0,
+              "mode": "Mirrored"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "in": 0,
+              "out": 0,
+              "mode": "Mirrored"
+            }
+          ],
+          "AnimationDuration": 2,
+          "AnimationEnabled": false,
+          "AnimationGradient": {
+            "blend": "Linear",
+            "color": [
+              {
+                "t": 0.5,
+                "c": "1,1,1,1"
+              }
+            ],
+            "alpha": []
+          },
+          "AnimationPattern": "Flicker",
+          "AnimationSpeed": 1,
+          "AnimationTimeOffset": 0,
+          "BakedIntoIrradiance": false,
+          "BakeLightIndex": -1,
+          "BakeLightIndexScale": 1,
+          "ContactShadows": true,
+          "Contribution": "Diffuse, Specular, Transmissive",
+          "FogMode": "Enabled",
+          "FogStrength": 1,
+          "IncludeStaticShadowCasters": false,
+          "Intensity": 1,
+          "LightColor": "0.94419,0.97767,1,1",
+          "MixedShadows": false,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "ShadowBias": 0,
+          "ShadowCascadeCount": 4,
+          "ShadowCascadeSplitRatio": 0.91,
+          "ShadowHardness": 0,
+          "Shadows": true,
+          "SkyColor": "0.2532,0.32006,0.35349,1",
+          "Temperature": 6500,
+          "Visualizer": {}
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "00344a8c-fa5e-45ae-b12a-10bb781a1dc3",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "2D Skybox",
+      "Position": "0,0,161.564484",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "skybox",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.SkyBox2D",
+          "__guid": "542d4564-681e-4cae-8455-b186a7c1cde1",
+          "__enabled": true,
+          "Flags": 0,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "SkyIndirectLighting": true,
+          "SkyMaterial": {
+            "Id": "e05fd285-6edd-4c7b-9b31-8a41a0265c3e",
+            "Path": "materials/skybox/skybox_day_01.vmat"
+          },
+          "Tint": "1,1,1,1"
+        },
+        {
+          "__type": "Sandbox.EnvmapProbe",
+          "__guid": "48fca857-7361-4e86-988c-23d5a1567ac9",
+          "__enabled": true,
+          "Flags": 0,
+          "__version": 2,
+          "BakedTexture": null,
+          "Bounds": {
+            "Mins": "-1257.91284,-2803.75293,-512",
+            "Maxs": "1268.10767,902.768738,512"
+          },
+          "ContactHardening": true,
+          "DelayBetweenUpdates": 0.1,
+          "Feathering": 0.02,
+          "FrameInterval": 5,
+          "MaxDistance": 512,
+          "Mode": "Baked",
+          "MultiBounce": false,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 0,
+          "Projection": "Box",
+          "RenderExcludeTags": "",
+          "Resolution": "Small",
+          "Texture": "textures/cubemaps/default2.vtex",
+          "TintColor": "1,1,1,1",
+          "UpdateStrategy": "OnEnabled",
+          "ZFar": 4096,
+          "ZNear": 16
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "6ad70641-3c6c-4402-9c85-9a4969af4764",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Plane",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "50,25,5",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "a248664c-111d-4852-a107-394d7246c14e",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": {
+            "Id": "eaa543a0-3df1-48b8-9cfd-1a27c5fc3dc7",
+            "Path": "materials/default.vmat"
+          },
+          "Materials": null,
+          "Model": {
+            "Id": "00000000-0000-0000-306d-2b8df8010000",
+            "Path": "models/dev/plane.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "0.15291,0.16279,0.14235,1"
+        },
+        {
+          "__type": "Sandbox.BoxCollider",
+          "__guid": "75192191-496c-4249-9b6a-6a4889cd3ea5",
+          "__enabled": true,
+          "Flags": 0,
+          "Center": "0.507041931,-0.580879211,-5",
+          "ColliderFlags": 0,
+          "Elasticity": null,
+          "Friction": null,
+          "IsTrigger": false,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnObjectTriggerEnter": null,
+          "OnObjectTriggerExit": null,
+          "OnTriggerEnter": null,
+          "OnTriggerExit": null,
+          "RollingResistance": null,
+          "Scale": "100,100,10",
+          "Static": false,
+          "Surface": null,
+          "SurfaceVelocity": "0,0,0"
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "87db1fee-b5e5-4bbd-8256-d8716e125290",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "water",
+      "Position": "247.285217,-990.459839,33.5491562",
+      "Rotation": "0,0,0,1",
+      "Scale": "3.42004371,2.51037216,0.769554615",
+      "Tags": "water",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "6b711f7b-eb99-4e2e-8dda-55b30d09cbdd",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": {
+            "Id": "ba014116-3c86-45be-9511-b0ec3cd87c07",
+            "Path": "materials/dev/primary_white_trans.vmat"
+          },
+          "Materials": {
+            "indexed": {
+              "0": {
+                "Id": "2101a75f-fc55-4c8a-9235-e233777a72c5",
+                "Path": "materials/dev/primary_white.vmat"
+              }
+            }
+          },
+          "Model": {
+            "Id": "8a84e5a0-01f8-0000-f0db-b088f8010000",
+            "Path": "models/dev/box.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "0.03277,0.26584,0.46977,0.6"
+        },
+        {
+          "__type": "Sandbox.BoxCollider",
+          "__guid": "35d2ba1c-1880-4dc6-8ead-504dbe9f2343",
+          "__enabled": true,
+          "Flags": 0,
+          "Center": "0,0,-17.9336891",
+          "ColliderFlags": 0,
+          "Elasticity": null,
+          "Friction": null,
+          "IsTrigger": true,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnObjectTriggerEnter": null,
+          "OnObjectTriggerExit": null,
+          "OnTriggerEnter": null,
+          "OnTriggerExit": null,
+          "RollingResistance": null,
+          "Scale": "50,50,85.8673782",
+          "Static": false,
+          "Surface": null,
+          "SurfaceVelocity": "0,0,0"
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "5ebaf6fb-b27e-4efc-b217-243f220c57d6",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "ladder",
+      "Position": "91.9747543,-776.561279,208.790771",
+      "Rotation": "0,0,0.707106769,0.707106769",
+      "Scale": "2.74808621,3.01661611,1",
+      "Tags": "ladder",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "5d1b7e5f-a62e-46e1-8de8-3875ff5a848b",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": null,
+          "Materials": null,
+          "Model": {
+            "Id": "9f85b94f-30ef-4db2-adbf-2141b7897aa3",
+            "Path": "models/catwalk/catwalk_ladder_a.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "1,1,1,1"
+        },
+        {
+          "__type": "Sandbox.ModelCollider",
+          "__guid": "816c5e86-c090-4ff4-80a2-5b287969a5f6",
+          "__enabled": true,
+          "Flags": 0,
+          "ColliderFlags": 0,
+          "Elasticity": null,
+          "Friction": null,
+          "IsTrigger": false,
+          "Model": {
+            "Id": "9f85b94f-30ef-4db2-adbf-2141b7897aa3",
+            "Path": "models/catwalk/catwalk_ladder_a.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnObjectTriggerEnter": null,
+          "OnObjectTriggerExit": null,
+          "OnTriggerEnter": null,
+          "OnTriggerExit": null,
+          "RollingResistance": null,
+          "Static": false,
+          "Surface": null,
+          "SurfaceVelocity": "0,0,0"
+        },
+        {
+          "__type": "Sandbox.BoxCollider",
+          "__guid": "bfd5ee5f-8fcf-4542-b32d-0b6142602545",
+          "__enabled": true,
+          "Flags": 0,
+          "Center": "18.0735912,0,-95.9292374",
+          "ColliderFlags": 0,
+          "Elasticity": null,
+          "Friction": null,
+          "IsTrigger": true,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnObjectTriggerEnter": null,
+          "OnObjectTriggerExit": null,
+          "OnTriggerEnter": null,
+          "OnTriggerExit": null,
+          "RollingResistance": null,
+          "Scale": "5.77829742,32.6100235,179.716385",
+          "Static": false,
+          "Surface": null,
+          "SurfaceVelocity": "0,0,0"
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "28727c3a-ca6a-4e9a-8c68-576f5da4fc5b",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Union Inventory UI",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ScreenPanel",
+          "__guid": "742db2ca-64bb-4397-8f2c-f2f33b5aac4b",
+          "__enabled": true,
+          "Flags": 0,
+          "AutoScreenScale": true,
+          "HideInScreenshots": false,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Opacity": 1,
+          "Scale": 1,
+          "ScaleStrategy": "ConsistentHeight",
+          "TargetCamera": null,
+          "Timing": "AfterPostProcess",
+          "ZIndex": 100
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "ab51735f-884a-4c9f-8e6c-04689bb02766",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "backpack",
+      "Position": "-160.702911,-773.764587,52.2802238",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": false,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "3f9960b7-a728-4c96-8981-a3720513d15f",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": null,
+          "Materials": null,
+          "Model": {
+            "Id": "0e0b679c-d900-45f2-8a91-b6ceb18eef8e",
+            "Path": "library/backpacks/survival backpack/uploads_files_6149120_survival+backpack.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "1,1,1,1"
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "19f4a1b5-c131-4c00-b088-7fa20ddea7a7",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Cube",
+      "Position": "-219.476532,-711.24408,24.9150715",
+      "Rotation": "0,0,0,1",
+      "Scale": "9.67503834,9.57281208,7.62509871",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "b6261025-3e05-4461-a919-684fbd1a5250",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": null,
+          "Materials": null,
+          "Model": {
+            "Id": "7b1ad19e-b38b-4bd1-88d1-d91b0edeb7ee",
+            "Path": "models/3dmodelscc0/food&drinkspack/hamburger/hamburger.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "1,1,1,1"
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "e2f38018-5ffe-431c-a3bf-de328aa4245b",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "sconce",
+      "Position": "-247.524796,-673.53302,80.2813416",
+      "Rotation": "0,-0.991444886,0,0.13052626",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.ModelRenderer",
+          "__guid": "7f66fdc2-63c6-4ce6-ae45-6946b3f9500e",
+          "__enabled": true,
+          "Flags": 0,
+          "BodyGroups": 18446744073709551615,
+          "CreateAttachments": false,
+          "LightmapOffset": null,
+          "LodOverride": null,
+          "MaterialGroup": null,
+          "MaterialOverride": null,
+          "Materials": null,
+          "Model": {
+            "Id": "b0b4d3d9-267f-4238-9e99-74a08ab693e5",
+            "Path": "models/props/sconce_wall_light/sconce_wall_light.vmdl"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RenderOptions": {
+            "GameLayer": true,
+            "OverlayLayer": false,
+            "BloomLayer": false,
+            "AfterUILayer": false
+          },
+          "RenderType": "On",
+          "Tint": "1,0.94419,0.94419,1"
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "bff6b44a-a7aa-4a75-ab92-b414620d047b",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Spot Light",
+          "Position": "12.4953365,1.03832984,-4.64193249",
+          "Rotation": "0,0.707106948,0,0.70710665",
+          "Scale": "1,1,1",
+          "Tags": "light_spot,light",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.SpotLight",
+              "__guid": "f2e7f427-2221-4daf-bd93-8de8c1e27667",
+              "__enabled": true,
+              "Flags": 0,
+              "__version": 1,
+              "AnimationCurve": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "in": 0,
+                  "out": 0,
+                  "mode": "Mirrored"
+                },
+                {
+                  "x": 0.5,
+                  "y": 1,
+                  "in": 0,
+                  "out": 0,
+                  "mode": "Mirrored"
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "in": 0,
+                  "out": 0,
+                  "mode": "Mirrored"
+                }
+              ],
+              "AnimationDuration": 2,
+              "AnimationEnabled": false,
+              "AnimationGradient": {
+                "blend": "Linear",
+                "color": [
+                  {
+                    "t": 0.5,
+                    "c": "1,1,1,1"
+                  }
+                ],
+                "alpha": []
+              },
+              "AnimationPattern": "Flicker",
+              "AnimationSpeed": 1,
+              "AnimationTimeOffset": 0,
+              "Attenuation": 1,
+              "BakedIntoIrradiance": false,
+              "BakeLightIndex": -1,
+              "BakeLightIndexScale": 1,
+              "ConeInner": 15,
+              "ConeOuter": 45,
+              "Contribution": "Diffuse, Specular, Transmissive",
+              "Cookie": null,
+              "FogMode": "Enabled",
+              "FogStrength": 1,
+              "Intensity": 1,
+              "LightColor": "1,1,1,1",
+              "MixedShadows": false,
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "Radius": 500,
+              "ShadowBias": 0,
+              "ShadowHardness": 0,
+              "Shadows": true,
+              "Temperature": 6500
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "6869d529-cf20-44a3-830f-4a23c019a773",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "info_player_start",
+      "Position": "-319.459686,-91.8780746,6.51208878",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.SpawnPoint",
+          "__guid": "7b9068a5-08a7-4c18-986c-3ef14025d7f3",
+          "__enabled": true,
+          "Flags": 0,
+          "Color": "0.8902,0.31765,0.05098,1",
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 0
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "d28b4773-d016-4328-9f29-5fa92290bd2c",
+      "__version": 2,
+      "__Prefab": {
+        "Id": "3ca2d4cd-48ae-49d4-be9d-fcc3d229589d",
+        "Path": "prefabs/core.prefab"
+      },
+      "__PrefabInstancePatch": {
+        "AddedObjects": [],
+        "RemovedObjects": [],
+        "PropertyOverrides": [
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "aa450cd2-18d6-40da-a11a-a3a21060beaa"
+            },
+            "Property": "LastRepairTime",
+            "Value": {
+              "Absolute": 0,
+              "Relative": 854.4039
+            }
+          }
+        ],
+        "MovedObjects": []
+      },
+      "__PrefabIdToInstanceId": {
+        "e237b3b6-67f2-4a25-abba-103a472e15d2": "d28b4773-d016-4328-9f29-5fa92290bd2c",
+        "b999d0ce-4883-4f99-ba80-07bd9603540c": "6ba5a507-f6a5-477b-bd7b-fb4f74eb6412",
+        "fb380380-a3d2-43c2-8e6d-f8d04a3592e0": "39b703e5-282f-4e6e-ae1d-37fc52536798",
+        "bb68b613-9ce7-453e-b9c9-01d922705890": "def41770-241e-4b53-864b-ea5451eadac0",
+        "eee428f4-69a6-42ef-ae6b-65f5744eab7a": "7617ef38-3ba9-43dc-ab4f-7f73bfa45833",
+        "4c778bea-0a5c-4bb0-8f09-a1be9e3b04b9": "84612e98-2518-425f-acab-875af2fdda81",
+        "6a40179e-125e-4808-a1a2-e3e2d29e2770": "c169029b-04ea-45b2-a7f9-0a04d5e1b53e",
+        "8d51535d-661d-4d26-9682-85dde09b2d1d": "1f518972-11cd-4cae-9fce-a961c34b1a96",
+        "f746341f-4f8e-416d-a1ca-a683424f2658": "bf5160f2-2bcd-4612-8331-2a86deb5adce",
+        "2aada8ab-fbcb-40a0-87cd-72b943c2b073": "b5731615-2de6-4693-94c5-735400c5c747",
+        "bb9c9ed4-fdc6-420f-ad03-49f7b4c438c7": "d4659a49-3d32-4d2c-8b54-74c892478b91",
+        "a13b2d61-51af-4107-9236-4cbf59fefa29": "585488eb-da5f-4376-8e33-b36befd2ac47",
+        "f2b918b5-f90f-488c-b5ff-0b07b008a654": "c13760fe-1515-4452-8596-b6fe2e93afce",
+        "da8d4245-caf3-4ac4-a15a-8bd3cf896cc5": "5b4f58f9-b41d-456a-a418-b4f0f85d4881",
+        "c733b819-8063-48a5-9fd6-fd65d0e73e6e": "af6669d8-cc5a-456f-a217-7a6495522a7e",
+        "a941e488-8e5e-413e-970c-38e583dfb2bc": "1b4f244f-5c29-4537-8390-7ef5ebd0a1af",
+        "efe2850c-9ef4-4363-beba-99175a263007": "9859fe6a-0e8c-43c0-abcb-8c285888289f",
+        "c90155ff-1bd6-49ef-a535-bf7ace4616fb": "b279078e-7fbe-4ee9-9c66-a3b789b5e64b",
+        "1bdb127a-0dc2-48fe-8751-9e86cb372a76": "76dae888-0a1e-4a7c-9082-b1590ae8c6ae",
+        "23455001-7f29-4ecd-a1a1-94d59fb9e8af": "07c3d08c-771e-437b-9b5b-693a58d797d6",
+        "df6198ab-a061-49e9-8390-70aa49ae2b72": "2c0c5404-4ac7-432a-89ec-95fba55ffd54",
+        "588bba77-7a2f-4703-9a3d-80eb2ea48882": "110e3a51-5363-4007-87e6-7c96fd765598",
+        "7058ef0d-0cd4-4c1a-a53b-44947621c22e": "31a4b920-367b-487f-b173-0a547cef120f",
+        "a3361b18-6dd3-4caa-9a9a-03e648d77b17": "e369f3c7-c319-4b32-ad4b-0f5931f882a3",
+        "aa450cd2-18d6-40da-a11a-a3a21060beaa": "12544d20-d7a7-44b2-be16-4a5370246a1a",
+        "70340812-83a3-4db9-b5c1-2d4088a8b25e": "50b8295c-5ac4-4580-8360-ae8922fc6ca9",
+        "771d5c55-fcc9-45c5-a455-3e6d3251eb61": "3e66091b-ab8f-4dfb-beba-c35d45d567f6",
+        "8ed85e3a-2dfc-4791-8da0-42f1adc7d804": "f69e4316-16c0-40ff-8a02-e8fe649e8d4f",
+        "405a89d3-03dc-49eb-8e8a-9a452597f567": "7d6f5d75-4747-4943-99b5-fc847a8c8cff",
+        "61e83893-d88b-45fa-98fe-eaeae6febb62": "7e65a9b1-e234-457d-843a-e4477401f8bd",
+        "d8f7edb3-39b5-4e7a-8263-c0f49effeb57": "de92e886-a443-4855-9d9d-b05cb071ca53",
+        "7f4d4993-5d45-4215-bd12-8a914cf33030": "4a6378a5-8038-4e0d-b17f-fa1e1cd9e9e6",
+        "2a674a66-e755-4b31-8d77-df2562bac68d": "e69937a0-2243-446a-9314-a7e3e09705df",
+        "ea736b63-f807-45d6-ac30-75eef000f451": "67da3280-7e55-4887-ab60-b7863c9cab60",
+        "dcba2133-ca3d-406e-bb61-e32f84060d30": "e23ec8d7-db1b-4b9d-abf5-a0cb789a7894",
+        "158560f4-fb41-4778-a78c-a13e8cb4e7ef": "7cb079a5-e4d7-49af-af98-679cad578f02",
+        "b3f1d6a2-4e57-4c8b-9a10-7d2e6f9c4a51": "e452f3ac-a66d-46de-90d6-883abba256a5",
+        "6322be43-9b42-4bc8-9fd4-0a0c3d853c13": "611c5fbb-8273-4209-9c6c-ce2b2552e0d2",
+        "038160fa-2f54-4dcb-bd89-5e8b50140b4f": "0fddba93-64db-43ac-b74e-491a79c07de6",
+        "2e8dde29-1397-46e4-acab-5aa89624330e": "dcb0d526-d14a-4004-a606-cf2ec92df262",
+        "ab9eae85-67b5-49a6-a1c9-a5abac6d2c64": "de8f0b6a-7b7f-425d-b262-4bd37dd832f1",
+        "8bd85984-eb2c-49aa-bba3-6f4ce1d4d581": "2bc91d1f-1ad3-4e18-a459-d855063193d9",
+        "b007fa46-54e7-4531-9e23-33051134b82f": "080de31d-5357-4951-85d1-09c3c47cba31",
+        "f9bfa9c6-31d1-43c1-b7ea-873aac74f34b": "56eb693b-151d-4cd5-a333-fa1f5372d908",
+        "a76b3fb3-d0f2-4d9a-8ac2-68150dd4c418": "6698c532-d887-4ed2-bbc8-50978385971b",
+        "8fe2d568-d58e-421c-983d-d3fe1ef53bb6": "ff11c373-d4ab-47da-97b2-6d867c0c0528",
+        "1f5c4980-ed18-4678-abb2-e739a17393e6": "68ba3612-3522-4c17-935e-de2eaf477d12",
+        "8b87d6bc-df83-4817-88ed-1dd94f89be74": "0a04364d-65b2-47a0-9387-434292606cd6",
+        "4950a2cc-a4d0-4364-b5ca-af94930dc002": "c5c374af-6862-4da8-8465-fd4813f873cf",
+        "854f28e4-adfb-4ce6-a4b1-d58c1ce3b507": "44cfc772-c6bb-4a9d-be37-d2f252c2ad55",
+        "a55df077-ccbd-445f-8bd9-622ee02922da": "8f5f32dc-92b2-4f22-8556-24c924008de7",
+        "66f75654-d094-4f72-bbb4-93dac2cbd9ca": "3afb2bd4-b25c-4feb-b9fc-3662a8251e6d",
+        "448e90a2-718d-4298-81a7-cf68ff32d0ba": "83117218-0603-436a-a399-3dd225ebcb9b",
+        "c97861aa-b1f7-4243-9dad-cfddf8e9dbe9": "16fa531a-08f6-4805-b48b-c4b6f0b4df9b",
+        "33724108-1c5c-47f6-ad64-28e3eb52dfea": "06731dcf-7030-4788-9f20-4ce87c5ca108",
+        "ffbe1951-d3ca-4ee0-beda-cd4c6e43277f": "4120b51b-0cff-4f43-8c2e-894c321138e3",
+        "aeae26a8-832a-4583-b83e-c66641c54748": "dc1fd887-fab9-41a3-a4bd-364699756990",
+        "e91dac36-858a-48c6-95e5-44f87bf38afb": "b2826548-e24b-47b4-bee7-edd83e63de8f",
+        "aaecf5ef-e321-4d9f-b8a9-b36bf17af383": "0dbd608a-768d-45f2-bfb6-00cc4484fea5",
+        "a6e8c291-ef7b-43c6-b771-4d460d0c04e1": "2719e049-10d3-44cc-a784-e4c234e7dc60",
+        "6afda59a-a84d-43bb-8582-8f648efbff63": "e9d10416-9e27-4e5a-8c98-507f324dd57e",
+        "5a75dc11-00d7-4291-83c0-4770ef8dfb6f": "8739886c-559a-43a7-8d88-900beae1dc22"
+      }
+    }
+  ],
+  "SceneProperties": {
+    "NetworkInterpolation": true,
+    "PhysicsMode": "Physics3D",
+    "TimeScale": 1,
+    "WantsSystemScene": true,
+    "Metadata": {
+      "Title": "minimal"
+    },
+    "NavMesh": {
+      "Enabled": false,
+      "IncludeStaticBodies": true,
+      "IncludeKeyframedBodies": true,
+      "EditorAutoUpdate": true,
+      "AgentHeight": 64,
+      "AgentRadius": 16,
+      "AgentStepSize": 18,
+      "AgentMaxSlope": 40,
+      "GenerateLinks": false,
+      "AgentMaxDrop": 192,
+      "AgentMaxJumpDistance": 250,
+      "AgentMaxJumpHeight": 80,
+      "ExcludedBodies": "",
+      "IncludedBodies": "",
+      "DeferGeneration": false,
+      "CustomBounds": false
+    },
+    "Lightmap": {
+      "Size": "Size4096",
+      "Quality": "Medium",
+      "Denoise": true,
+      "RealtimeSunShadows": true,
+      "Bounces": 2,
+      "AmbientOcclusion": 128,
+      "BakeFog": false,
+      "ProbeSpacing": 64,
+      "LuxelSize": 0,
+      "Textures": null,
+      "FittedProbes": "00000000-0000-0000-0000-000000000000"
+    },
+    "GameObjectSystems": {
+      "Sandbox.Clutter.ClutterGridSystem": {
+        "Storage": {
+          "$blob": "91eee243-c65c-8086-a4bb-6778a76b101e",
+          "$refs": []
+        }
+      },
+      "Sandbox.SelectionSetsSystem": {
+        "Data": {
+          "SelectionSets": []
+        }
+      }
+    }
+  },
+  "ResourceVersion": 3,
+  "Title": "minimal",
+  "Description": null,
+  "__references": [
+    "defqwop.survivalbackpackprop#206408",
+    "facepunch.catwalk_ladder_a#48203",
+    "facepunch.sconce_wall_light#442016",
+    "titanovsky.hamburger#53768"
+  ],
+  "__version": 3
+}

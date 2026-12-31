@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
+    <!-- Machine sans SDK .NET 11 : définir TestFramework=net8.0. -->
+    <TargetFramework Condition="'$(TestFramework)' != ''">$(TestFramework)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
   </PropertyGroup>

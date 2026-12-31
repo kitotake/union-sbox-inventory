@@ -1,0 +1,11 @@
+{
+  "DefaultWeight": 1000,
+  "Items": {
+    "dxrp:REMPLACER-PAR-UN-ID-DU-RAPPORT": {
+      "Weight": 1500,
+      "DisplayName": "Pistolet",
+      "CanDrop": true,
+      "CanStore": true
+    }
+  }
+}

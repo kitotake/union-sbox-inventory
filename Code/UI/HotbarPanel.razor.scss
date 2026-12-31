@@ -36,6 +36,15 @@ HotbarPanel {
 		border-radius: 10px;
 		transition: width 0.18s, height 0.18s, border-color 0.18s;
 	}
+	.hotbar-quantity {
+		position: absolute;
+		top: 3px;
+		right: 5px;
+		font-size: 12px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
 	.hotbar-slot.is-active {
 		width: 15.5%;
 		height: 122px;

@@ -59,7 +59,7 @@ public static class TransferService
 		var source = from.Slots[fromSlot];
 		var target = to.Slots[toSlot];
 		if ( quantity < source.Quantity && !source.Type.CanSplit ) return Fail( TransferResult.InvalidQuantity );
-		bool across = from != to;
+		bool across = !from.SharesLimitWith( to );
 
 		if ( target != null && !target.Matches( itemId, source.Data ) )
 		{
@@ -67,7 +67,9 @@ public static class TransferService
 			if ( across )
 			{
 				long diff = (long)source.Type.Weight * source.Quantity - (long)target.Type.Weight * target.Quantity;
-				if ( to.Weight + diff > to.MaxWeight || from.Weight - diff > from.MaxWeight ) return Fail( TransferResult.TooHeavy );
+				// Seul le côté qui s'alourdit est contrôlé : en surcharge, on peut échanger contre plus léger.
+				if ( (diff > 0 && to.Load + diff > to.MaxWeight) || (diff < 0 && from.Load - diff > from.MaxWeight) )
+					return Fail( TransferResult.TooHeavy );
 			}
 			from.Slots[fromSlot] = target;
 			to.Slots[toSlot] = source;
@@ -80,7 +82,7 @@ public static class TransferService
 		if ( moved <= 0 ) return Fail( TransferResult.StackFull );
 		if ( across && source.Type.Weight > 0 )
 		{
-			long room = Math.Max( 0L, to.MaxWeight - to.Weight ) / source.Type.Weight;
+			long room = Math.Max( 0L, to.MaxWeight - to.Load ) / source.Type.Weight;
 			if ( room < moved )
 			{
 				if ( room == 0 || !source.Type.CanSplit ) return Fail( TransferResult.TooHeavy );

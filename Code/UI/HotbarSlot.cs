@@ -27,6 +27,7 @@ public sealed class HotbarSlot : Panel
 			image.AddClass( "hotbar-image" );
 		}
 		else if ( !Active ) AddChild( new Label { Text = Item.Label, Classes = "hotbar-fallback" } );
+		AddChild( new Label { Text = $"{Item.Quantity}x", Classes = "hotbar-quantity" } );
 		if ( Active )
 			AddChild( new Label { Text = Item.Label, Classes = "hotbar-name" } );
 	}

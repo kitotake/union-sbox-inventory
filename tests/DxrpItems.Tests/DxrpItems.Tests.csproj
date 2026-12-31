@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Machine sans SDK .NET 11 : définir TestFramework=net8.0. -->
+    <TargetFramework Condition="'$(TestFramework)' != ''">$(TestFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Vrai code du jeu, compilé contre des substituts de s&box et de DXRP : ne remplace pas un essai en jeu. -->
+    <Compile Include="../../Code/Core/*.cs" LinkBase="Core" />
+    <Compile Include="../../Code/Game/*.cs" LinkBase="Game" />
+    <Compile Include="../../Code/Dxrp/*.cs" LinkBase="Dxrp" />
+    <Compile Include="../Game.Tests/SandboxStubs.cs" Link="SandboxStubs.cs" />
+  </ItemGroup>
+</Project>

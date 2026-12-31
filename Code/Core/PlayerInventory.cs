@@ -25,8 +25,9 @@ public sealed class PlayerInventory
 	public PlayerInventory( int pocketMaxWeight = 20000, int backpackMaxWeight = 15000,
 		IEnumerable<BackpackDefinition> backpacks = null )
 	{
-		_hands = new Container( HandCount, int.MaxValue );
+		_hands = new Container( HandCount, pocketMaxWeight );
 		_pocket = new Container( PocketCount, pocketMaxWeight );
+		Container.ShareLimit( _hands, _pocket, pocketMaxWeight );
 		Bag = new BackpackInstance( backpacks ?? BackpackDefinition.Defaults( backpackMaxWeight ) );
 	}
 
@@ -127,10 +128,11 @@ public sealed class PlayerInventory
 			return false;
 		}
 		var result = new PlayerInventory( pocketMaxWeight, backpackMaxWeight, backpacks );
-		if ( !InventorySaveCodec.TryRestore( data.Hands, HandCount, int.MaxValue, find, out var hands, out error ) ||
-			!InventorySaveCodec.TryRestore( data.Pocket, PocketCount, pocketMaxWeight, find, out var pocket, out error ) ||
+		if ( !InventorySaveCodec.TryRestore( data.Hands, HandCount, int.MaxValue, find, out var hands, out error, true ) ||
+			!InventorySaveCodec.TryRestore( data.Pocket, PocketCount, int.MaxValue, find, out var pocket, out error, true ) ||
 			!result.Bag.TryRestore( data, find, out error ) )
 			return false;
+		Container.ShareLimit( hands, pocket, pocketMaxWeight );
 		result._hands = hands;
 		result._pocket = pocket;
 		result.SelectedHand = data.SelectedHand;

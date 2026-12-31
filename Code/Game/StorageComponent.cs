@@ -17,8 +17,21 @@ public sealed class StorageComponent : Component, Component.IPressable
 	public bool PersistenceReady { get; private set; }
 	public InventorySaveResult LastPersistenceResult { get; private set; } = new( InventorySaveStatus.NotBound );
 
-	/// <summary>Règle de permission, à remplacer côté hôte par le gamemode.</summary>
-	public Func<Connection, bool> CanAccess { get; set; } = _ => true;
+	/// <summary>Règle de permission fournie côté hôte par le gamemode (propriétaire, groupe, métier...).</summary>
+	public Func<Connection, bool> CanAccess { get; set; }
+	/// <summary>Ouvre le coffre à tous quand aucune règle n'est fournie. Refusé par défaut.</summary>
+	[Property] public bool PublicAccess { get; set; }
+
+	public bool Allows( Connection connection )
+	{
+		if ( CanAccess == null ) return PublicAccess;
+		try { return CanAccess( connection ); }
+		catch ( Exception e )
+		{
+			Log.Error( $"[inventory] Règle d'accès en erreur, coffre refusé : {e.Message}" );
+			return false;
+		}
+	}
 
 	Container _content;
 
@@ -36,6 +49,13 @@ public sealed class StorageComponent : Component, Component.IPressable
 	protected override void OnStart()
 	{
 		if ( !Networking.IsHost ) return;
+		if ( SlotCount <= 0 || MaxWeight <= 0 || MaxDistance <= 0 )
+		{
+			LastPersistenceResult = new( InventorySaveStatus.InvalidData, "Configuration du coffre invalide." );
+			Content.IsClosed = true;
+			Log.Error( $"[inventory] Configuration invalide du coffre {GameObject.Name}." );
+			return;
+		}
 		if ( !Guid.TryParse( PersistenceKey, out var id ) || id == Guid.Empty )
 		{
 			LastPersistenceResult = new( InventorySaveStatus.NotBound, "Identifiant de coffre manquant ou invalide." );
@@ -45,7 +65,7 @@ public sealed class StorageComponent : Component, Component.IPressable
 		PersistentId = id;
 		foreach ( var other in Scene.GetAllComponents<StorageComponent>() )
 		{
-			if ( other != this && Guid.TryParse( other.PersistenceKey, out var otherId ) && otherId == id )
+			if ( other != this && other.IsValid() && Guid.TryParse( other.PersistenceKey, out var otherId ) && otherId == id )
 			{
 				LastPersistenceResult = new( InventorySaveStatus.InvalidData, "Identifiant de coffre en double." );
 				Content.IsClosed = true;
@@ -63,7 +83,7 @@ public sealed class StorageComponent : Component, Component.IPressable
 		if ( !LastPersistenceResult.Succeeded ) { Content.IsClosed = true; return; }
 		if ( !InventorySaveCodec.IsSupported( data.Version ) ||
 			!InventorySaveCodec.TryRestore( data.Slots, Content.Slots.Length, MaxWeight,
-				UnionItems.Find, out var restored, out _ ) )
+				UnionItems.Find, out var restored, out _, true ) )
 		{
 			LastPersistenceResult = new( InventorySaveStatus.InvalidData, "Sauvegarde du coffre incompatible." );
 			Content.IsClosed = true;

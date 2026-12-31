@@ -26,12 +26,13 @@ public sealed class ItemSlot : Panel
 		if ( Area == InventoryArea.Hands )
 			AddChild( new Label { Text = (Index + 1).ToString(), Classes = "slot-key" } );
 		if ( Item == null ) return;
-		Tooltip = Item.Label;
+		Tooltip = string.IsNullOrEmpty( Item.Description ) ? Item.Label : $"{Item.Label}\n{Item.Description}";
 		if ( !string.IsNullOrEmpty( Item.IconPath ) )
 		{
 			var image = AddChild<Image>();
 			image.Texture = Texture.Load( Item.IconPath, false );
 			image.AddClass( "item-image" );
+			AddChild( new Label { Text = Item.Label, Classes = "slot-name" } );
 		}
 		else AddChild( new Label { Text = Item.Label, Classes = "item-fallback" } );
 		AddChild( new Label { Text = $"{Item.Quantity}x", Classes = "slot-quantity" } );

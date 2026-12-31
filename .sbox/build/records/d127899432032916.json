@@ -4,7 +4,7 @@
   "Outputs": {
     "items/bread.item_c": {
       "Size": 653,
-      "Time": 639341295374667343,
+      "Time": 639342168380000000,
       "Hash": "9ed1794dc1863c38"
     }
   },
@@ -14,14 +14,14 @@
       "Exists": true,
       "Checksum": 4267056443,
       "Size": 7412,
-      "Time": 639341300773932577
+      "Time": 639342949140000000
     },
     {
       "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/bread.item",
       "Exists": true,
       "Checksum": 2402568092,
       "Size": 174,
-      "Time": 639341295369137202
+      "Time": 639342949140000000
     },
     {
       "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/items/bread.item_d",

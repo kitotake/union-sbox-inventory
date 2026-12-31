@@ -1,3 +1,5 @@
+> Document historique. L’état actuel est décrit dans `FINAL-AUDIT.md` et `CHANGELOG-FIXES.md`.
+
 # Passerelle d'objets et sacs à dos
 
 ## Passerelle

@@ -81,7 +81,7 @@ public sealed class InventoryServer
 		if ( !_store.TryLoadChest( id, out var data ) ) return false;
 		var content = new Container( slots, maxWeight );
 		if ( data != null && (!InventorySaveCodec.IsSupported( data.Version ) ||
-			!InventorySaveCodec.TryRestore( data.Slots, slots, maxWeight, _find, out content, out _ )) )
+			!InventorySaveCodec.TryRestore( data.Slots, slots, maxWeight, _find, out content, out _, true )) )
 			return false;
 		_chests.Add( id, new ChestEntry( content, canAccess ) );
 		return true;
@@ -127,15 +127,7 @@ public sealed class InventoryServer
 		return new( TransferResult.Unavailable, quantity, 0 );
 	}
 
-	static Action Snapshot( Container c )
-	{
-		if ( c == null ) return () => { };
-		var saved = c.Slots.Select( s => s == null ? null : new ItemStack { Type = s.Type, Quantity = s.Quantity, Data = s.Data } ).ToArray();
-		return () =>
-		{
-			for ( int i = 0; i < saved.Length; i++ ) { c.Slots[i] = saved[i]; c.Touch( i ); }
-		};
-	}
+	static Action Snapshot( Container c ) => c?.Snapshot() ?? (() => { });
 
 	bool Persist( Session session, bool chestChanged )
 	{

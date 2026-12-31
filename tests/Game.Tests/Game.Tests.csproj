@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Machine sans SDK .NET 11 : définir TestFramework=net8.0. -->
+    <TargetFramework Condition="'$(TestFramework)' != ''">$(TestFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Vrai code du jeu, compilé contre des substituts : ne remplace pas une compilation s&box. -->
+    <Compile Include="../../Code/Core/*.cs" LinkBase="Core" />
+    <Compile Include="../../Code/Game/*.cs" LinkBase="Game" />
+  </ItemGroup>
+</Project>

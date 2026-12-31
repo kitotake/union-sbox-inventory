@@ -65,6 +65,46 @@ InventoryPanel {
 		flex-shrink: 0;
 	}
 
+	.header-tools {
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		flex-shrink: 0;
+	}
+
+	.weight-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+
+    .weight-hole {
+        width: 50px;
+        height: 50px;
+        border-radius: 25px;
+        background-color: #131313;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .weight-value {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .weight-unit {
+        font-size: 9px;
+        opacity: 0.6;
+    }
+
+    &.full .weight-value {
+        color: #e5484d;
+    }
+}
+
 	.heading {
 		font-size: 26px;
 		font-weight: 700;
@@ -146,6 +186,18 @@ InventoryPanel {
 		color: #ffffff;
 	}
 
+	.slot-name {
+		position: absolute;
+		left: 5px;
+		bottom: 5px;
+		max-width: 68%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: 11px;
+		color: #cccccc;
+	}
+
 	.item-image {
 		width: 90%;
 		height: 78%;
@@ -182,6 +234,7 @@ InventoryPanel {
 	}
 
 	.actions {
+		flex-wrap: wrap;
 		flex-direction: row;
 		justify-content: space-between;
 		gap: 6px;

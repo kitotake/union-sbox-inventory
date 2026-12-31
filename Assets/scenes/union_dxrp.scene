@@ -20,7 +20,7 @@
             "Property": "LastRepairTime",
             "Value": {
               "Absolute": 0,
-              "Relative": 667.93365
+              "Relative": 2103.7634
             }
           }
         ],
@@ -99,7 +99,7 @@
       "Position": "0,0,0",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
-      "Tags": "map,hidden",
+      "Tags": "map",
       "Enabled": true,
       "NetworkMode": 2,
       "NetworkFlags": 0,

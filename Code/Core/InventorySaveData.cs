@@ -9,6 +9,8 @@ public sealed class SavedStack
 	public string Label { get; set; }
 	public string Category { get; set; }
 	public int UnitWeight { get; set; }
+	/// <summary>Maximum valable à l'écriture (0 : ancienne sauvegarde). Justifie une pile au-delà du maximum actuel.</summary>
+	public int MaxStack { get; set; }
 	public string Data { get; set; }
 }
 
@@ -24,6 +26,8 @@ public sealed class CharacterInventoryData
 	public string BackpackTier { get; set; }
 	public Guid BackpackInstanceId { get; set; }
 	public Guid BackpackOwner { get; set; }
+	/// <summary>Dernier achat de sac livré : écrit avec l'inventaire, donc atomique avec la livraison.</summary>
+	public Guid LastPurchase { get; set; }
 }
 
 public sealed class ChestInventoryData
@@ -46,14 +50,19 @@ public static class InventorySaveCodec
 			var stack = container.Slots[i];
 			if ( stack == null ) continue;
 			result[i] = new SavedStack { Id = stack.Type.Id, Quantity = stack.Quantity,
-				Label = stack.Type.Label, Category = stack.Type.Category, UnitWeight = stack.Type.Weight, Data = stack.Data };
+				Label = stack.Type.Label, Category = stack.Type.Category, UnitWeight = stack.Type.Weight, Data = stack.Data,
+				MaxStack = Math.Max( stack.Type.MaxStack, stack.Quantity ) };
 		}
 		return result;
 	}
 
 	/// <summary>Construit un nouveau conteneur. Une erreur laisse l'état courant intact.</summary>
+	/// <param name="keepExcess">
+	/// Pour relire une sauvegarde : une limite abaissée ou un poids modifié depuis l'écriture ne doit pas
+	/// rendre le contenu inaccessible. Une quantité que la sauvegarde ne justifie pas reste refusée.
+	/// </param>
 	public static bool TryRestore( SavedStack[] saved, int count, int maxWeight, Func<string, ItemType> find,
-		out Container restored, out string error )
+		out Container restored, out string error, bool keepExcess = false )
 	{
 		restored = null;
 		error = null;
@@ -70,10 +79,11 @@ public static class InventorySaveCodec
 			if ( type == null && entry.Id?.IndexOf( ':' ) > 0 && entry.Quantity > 0 )
 				type = new ItemType( entry.Id, entry.Label ?? entry.Id, entry.Quantity, Math.Max( 0, entry.UnitWeight ),
 					Description: "Objet indisponible (extension absente).", Category: entry.Category ?? "Objet", CanSplit: false );
-			if ( type == null || type.MaxStack <= 0 || type.Weight < 0 || entry.Quantity <= 0 || entry.Quantity > type.MaxStack )
+			if ( type == null || type.MaxStack <= 0 || type.Weight < 0 || entry.Quantity <= 0 ||
+				(entry.Quantity > type.MaxStack && !(keepExcess && entry.Quantity <= entry.MaxStack)) )
 			{ error = $"Objet ou quantité invalide en case {i} ({entry.Id})."; return false; }
 			weight += (long)type.Weight * entry.Quantity;
-			if ( weight > candidate.MaxWeight ) { error = "Poids maximal dépassé."; return false; }
+			if ( !keepExcess && weight > candidate.MaxWeight ) { error = "Poids maximal dépassé."; return false; }
 			candidate.Slots[i] = new ItemStack { Type = type, Quantity = entry.Quantity, Data = entry.Data };
 			candidate.Touch( i );
 		}

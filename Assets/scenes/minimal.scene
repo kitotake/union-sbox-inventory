@@ -601,6 +601,7 @@
         },
         {
           "__type": "UnionInventory.InventoryComponent",
+          "RequireCharacter": false,
           "__guid": "232f5734-dfa3-459d-a3da-4414c0a24d99",
           "__enabled": true,
           "Flags": 0,

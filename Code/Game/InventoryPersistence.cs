@@ -1,6 +1,10 @@
 using System;
 using Sandbox;
 
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+
 namespace UnionInventory;
 
 public enum InventorySaveStatus { Ok, NotFound, NotBound, InvalidData, IoError }
@@ -30,7 +34,18 @@ public static class InventoryPersistence
 		public ulong Checksum { get; set; }
 	}
 
-	static string PathFor( string kind, Guid id ) => $"union-inventory/{kind}/{id:N}.json";
+	static bool IsValidKind( string kind ) => kind == "characters" || kind == "chests" || kind == "purchases";
+
+	static bool IsValidEntry( PendingWrite entry ) => entry != null
+		&& IsValidKind( entry.Kind ) && entry.Id != Guid.Empty
+		&& !string.IsNullOrWhiteSpace( entry.JsonData );
+
+	static string PathFor( string kind, Guid id )
+	{
+		if ( !IsValidKind( kind ) || id == Guid.Empty )
+			throw new ArgumentException( "Destination de sauvegarde invalide." );
+		return $"union-inventory/{kind}/{id:N}.json";
+	}
 
 	// Somme de contrôle destinée à détecter une écriture interrompue ou un fichier endommagé.
 	static ulong Checksum( string value )
@@ -68,24 +83,54 @@ public static class InventoryPersistence
 		long sequence = (previous?.Sequence ?? 0) + 1;
 		var copy = new SaveCopy { Sequence = sequence, Data = entry.JsonData, Checksum = Checksum( entry.JsonData ) };
 		var destination = path + (sequence % 2 == 0 ? ".0" : ".1");
-		FileSystem.Data.WriteAllText( destination, Json.Serialize( copy ) );
-		if ( ReadCopy( destination )?.Sequence != sequence ) throw new InvalidOperationException( "Écriture de sauvegarde incomplète." );
+		try
+		{
+			FileSystem.Data.WriteAllText( destination, Json.Serialize( copy ) );
+			if ( ReadCopy( destination )?.Sequence != sequence ) throw new InvalidOperationException( "Écriture de sauvegarde incomplète." );
+		}
+		catch ( Exception )
+		{
+			// L'appelant va annuler : la copie douteuse ne doit pas pouvoir être relue.
+			TryDelete( destination );
+			throw;
+		}
 	}
 
 	// Un transfert entre un personnage et un coffre doit être rejoué intégralement après interruption.
 	static void Recover()
 	{
 		if ( !FileSystem.Data.FileExists( JournalPath ) ) return;
-		var pending = Json.Deserialize<PendingBatch>( FileSystem.Data.ReadAllText( JournalPath ) );
-		if ( pending?.Entries == null || pending.Entries.Length == 0 ) throw new InvalidOperationException( "Journal de sauvegarde invalide." );
+		var text = FileSystem.Data.ReadAllText( JournalPath );
+		PendingBatch pending = null;
+		try { pending = Json.Deserialize<PendingBatch>( text ); }
+		catch ( Exception ) { }
+		// Valider l'intégralité du journal avant toute écriture : aucune entrée ne doit pouvoir
+		// fabriquer un chemin hors des deux espaces autorisés, ni provoquer un rejeu partiel.
+		bool valid = pending?.Entries is { Length: > 0 and <= 2 }
+			&& pending.Entries.All( IsValidEntry )
+			&& pending.Entries.Select( x => $"{x.Kind}:{x.Id:N}" ).Distinct().Count() == pending.Entries.Length;
+		if ( !valid )
+		{
+			// Horodaté : une nouvelle quarantaine n'écrase pas la précédente.
+			FileSystem.Data.WriteAllText( $"{JournalPath}.{DateTime.UtcNow.Ticks}.corrupt", text );
+			FileSystem.Data.DeleteFile( JournalPath );
+			Log.Error( $"[inventory] Journal invalide mis en quarantaine : {JournalPath}.*.corrupt" );
+			return;
+		}
 		foreach ( var entry in pending.Entries ) Apply( entry );
 		FileSystem.Data.DeleteFile( JournalPath );
+	}
+
+	static void TryDelete( string path )
+	{
+		try { if ( FileSystem.Data.FileExists( path ) ) FileSystem.Data.DeleteFile( path ); }
+		catch ( Exception e ) { Log.Error( $"[inventory] Suppression de {path} : {e.Message}" ); }
 	}
 
 	public static InventorySaveResult Read<T>( string kind, Guid id, out T data ) where T : class
 	{
 		data = null;
-		if ( id == Guid.Empty ) return new( InventorySaveStatus.NotBound, "Identifiant persistant manquant." );
+		if ( !IsValidKind( kind ) || id == Guid.Empty ) return new( InventorySaveStatus.NotBound, "Identifiant ou espace persistant invalide." );
 		try
 		{
 			Recover();
@@ -103,7 +148,8 @@ public static class InventoryPersistence
 
 	public static InventorySaveResult Write<T>( string kind, Guid id, T data )
 	{
-		if ( id == Guid.Empty ) return new( InventorySaveStatus.NotBound, "Identifiant persistant manquant." );
+		if ( !IsValidKind( kind ) || id == Guid.Empty || data == null )
+			return new( InventorySaveStatus.NotBound, "Identifiant, espace ou contenu persistant invalide." );
 		try
 		{
 			Recover();
@@ -119,10 +165,19 @@ public static class InventoryPersistence
 
 	public static InventorySaveResult WriteTransfer( Guid characterId, CharacterInventoryData character, Guid chestId, ChestInventoryData chest )
 	{
-		if ( characterId == Guid.Empty || chestId == Guid.Empty ) return new( InventorySaveStatus.NotBound );
+		if ( characterId == Guid.Empty || chestId == Guid.Empty || character == null || chest == null )
+			return new( InventorySaveStatus.NotBound, "Identifiants ou données du transfert invalides." );
 		try
 		{
 			Recover();
+		}
+		catch ( Exception e )
+		{
+			Log.Error( $"[inventory] Sauvegarde du transfert : {e.Message}" );
+			return new( InventorySaveStatus.IoError, e.Message );
+		}
+		try
+		{
 			var batch = new PendingBatch { Entries = new[] {
 				new PendingWrite { Kind = "characters", Id = characterId, JsonData = Json.Serialize( character ) },
 				new PendingWrite { Kind = "chests", Id = chestId, JsonData = Json.Serialize( chest ) }
@@ -131,13 +186,17 @@ public static class InventoryPersistence
 			var journal = Json.Serialize( batch );
 			FileSystem.Data.WriteAllText( JournalPath, journal );
 			if ( FileSystem.Data.ReadAllText( JournalPath ) != journal ) throw new InvalidOperationException( "Journal incomplet." );
-			Recover();
-			return new( InventorySaveStatus.Ok );
 		}
 		catch ( Exception e )
 		{
+			TryDelete( JournalPath );
 			Log.Error( $"[inventory] Sauvegarde du transfert : {e.Message}" );
 			return new( InventorySaveStatus.IoError, e.Message );
 		}
+		// Point de validation : le journal est durable et SERA rejoué. Signaler un échec ici ferait
+		// annuler en mémoire une opération qui réapparaîtrait au rejeu (duplication).
+		try { Recover(); }
+		catch ( Exception e ) { Log.Error( $"[inventory] Transfert journalisé, application différée : {e.Message}" ); }
+		return new( InventorySaveStatus.Ok );
 	}
 }

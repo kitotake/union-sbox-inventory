@@ -4,7 +4,7 @@
   "Outputs": {
     "addons/union/union-inventory/union-inventory.dxaddon_c": {
       "Size": 862,
-      "Time": 639341714086288233,
+      "Time": 639342168380000000,
       "Hash": "713a03b22db66cc6"
     }
   },
@@ -14,7 +14,7 @@
       "Exists": true,
       "Checksum": 1803565443,
       "Size": 395,
-      "Time": 639341711243315767
+      "Time": 639342168380000000
     },
     {
       "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/addons/union/union-inventory/union-inventory.dxaddon_d",

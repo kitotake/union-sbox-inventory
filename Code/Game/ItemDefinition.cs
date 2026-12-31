@@ -21,11 +21,19 @@ public sealed class ItemDefinition : GameResource
 	/// <summary>Modèle de sac équipé par cet objet : basic, improved ou premium.</summary>
 	[Property] public string BackpackTier { get; set; } = "basic";
 	[Property] public bool ConsumeOnUse { get; set; } = true;
+	[Property] public bool CanDrop { get; set; } = true;
+	/// <summary>Peut être placé dans un coffre.</summary>
+	[Property] public bool CanStore { get; set; } = true;
+	/// <summary>Prix d'achat indicatif ; -1 : non défini.</summary>
+	[Property] public int BuyPrice { get; set; } = -1;
+	/// <summary>Prix de vente indicatif ; -1 : non défini.</summary>
+	[Property] public int SellPrice { get; set; } = -1;
 	[Property] public Model WorldModel { get; set; }
 	[Property] public GameObject DropPrefab { get; set; }
 
 	public ItemType ToType() => new( Id, Label, MaxStack, Weight, Usable,
-		Description ?? "", IconPath ?? "", Category ?? "Objet", CanSplit, EquipsBackpack, ConsumeOnUse, BackpackTier ?? "basic" );
+		Description ?? "", IconPath ?? "", Category ?? "Objet", CanSplit, EquipsBackpack, ConsumeOnUse, BackpackTier ?? "basic",
+		BuyPrice >= 0 ? BuyPrice : null, SellPrice >= 0 ? SellPrice : null, CanDrop, CanStore );
 
 	static Dictionary<string, ItemDefinition> _definitions;
 

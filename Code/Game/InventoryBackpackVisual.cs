@@ -26,6 +26,7 @@ public sealed partial class InventoryComponent
 	{
 		UpdateBackpackVisual();
 		if ( IsProxy ) return;
+		if ( !string.IsNullOrEmpty( HotbarModifier ) && !Input.Keyboard.Down( HotbarModifier ) ) return;
 		for ( int i = 0; i < HandCount; i++ )
 		{
 			if ( Input.Keyboard.Pressed( (i + 1).ToString() ) )
@@ -55,7 +56,7 @@ public sealed partial class InventoryComponent
 
 	void ApplyHandSelection( int index )
 	{
-		if ( index < 0 || index >= HandCount ) return;
+		if ( index < 0 || index >= HandCount || !IsReady ) return;
 		SelectedHand = index;
 		_awaitingHandSelection = false;
 		HandSelected?.Invoke( this, index );

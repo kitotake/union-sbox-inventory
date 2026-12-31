@@ -60,4 +60,4 @@ Check( "20000 transferts sans perte ni duplication", valid );
 var limiter = new RateLimiter();
 Check( "anti-spam", Enumerable.Range( 0, 100 ).Count( _ => limiter.TryTake( 100 ) ) == 10 );
 
-return failed + PlayerInventoryTests.Run() + InventoryServerTests.Run() + BridgeTests.Run();
+return failed + PlayerInventoryTests.Run() + InventoryServerTests.Run() + BridgeTests.Run() + WeightTests.Run();

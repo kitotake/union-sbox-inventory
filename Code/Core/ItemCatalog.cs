@@ -27,13 +27,24 @@ public static class ItemCatalog
 		foreach ( var entry in new List<KeyValuePair<string, ItemType>>( catalog ) )
 		{
 			var item = entry.Value;
-			if ( string.IsNullOrWhiteSpace( item.Label ) || item.MaxStack <= 0 || item.Weight < 0 ||
-				( item.EquipsBackpack && ( !item.Usable || item.MaxStack != 1 ) ) )
+			var problems = Problems( item );
+			if ( problems.Count > 0 )
 			{
-				report( $"Objet {item.Id} invalide : Label requis, MaxStack > 0, Weight >= 0 et sac utilisable non empilable." );
+				report( $"Objet {item.Id} invalide, à compléter : {string.Join( ", ", problems )}." );
 				catalog.Remove( entry.Key );
 			}
 		}
 		return catalog;
+	}
+
+	/// <summary>Ce qui empêche un objet d'entrer dans le catalogue. Liste vide : il est utilisable.</summary>
+	public static List<string> Problems( ItemType item )
+	{
+		var problems = new List<string>();
+		if ( string.IsNullOrWhiteSpace( item.Label ) ) problems.Add( "nom (Label) absent" );
+		if ( item.MaxStack <= 0 ) problems.Add( "quantité maximale (MaxStack) absente" );
+		if ( item.Weight < 0 ) problems.Add( "poids non défini" );
+		if ( item.EquipsBackpack && ( !item.Usable || item.MaxStack != 1 ) ) problems.Add( "un sac doit être utilisable et non empilable" );
+		return problems;
 	}
 }

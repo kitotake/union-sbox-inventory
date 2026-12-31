@@ -11,6 +11,19 @@ public sealed record BackpackDefinition( string Id, string Label, int Price, int
 	public const string Improved = "improved";
 	public const string Premium = "premium";
 
+	/// <summary>null si la liste est utilisable, sinon la première erreur.</summary>
+	public static string Validate( IEnumerable<BackpackDefinition> definitions )
+	{
+		var ids = new HashSet<string>( StringComparer.Ordinal );
+		foreach ( var d in definitions )
+		{
+			if ( d == null || string.IsNullOrWhiteSpace( d.Id ) ) return "Modèle de sac sans Id.";
+			if ( !ids.Add( d.Id ) ) return $"Modèle de sac en double : {d.Id}.";
+			if ( d.Slots is <= 0 or > 200 || d.MaxWeight < 0 || d.Price < 0 ) return $"Modèle de sac invalide : {d.Id}.";
+		}
+		return ids.Contains( Basic ) ? null : "Le sac 'basic' doit être défini.";
+	}
+
 	public static BackpackDefinition[] Defaults( int basicMaxWeight = 15000 ) => new[]
 	{
 		new BackpackDefinition( Basic, "Sac de base", 1000, 6, basicMaxWeight, false ),
@@ -19,11 +32,15 @@ public sealed record BackpackDefinition( string Id, string Label, int Price, int
 	};
 }
 
-/// <summary>Pont vers l'économie du gamemode, à implémenter par celui-ci.</summary>
+/// <summary>
+/// Pont vers l'économie du gamemode, à implémenter par celui-ci. Les deux méthodes doivent être
+/// idempotentes par <c>operation</c> : un même identifiant n'est débité et remboursé qu'une fois,
+/// et Refund ne fait rien si l'opération n'a jamais été débitée.
+/// </summary>
 public interface IInventoryEconomy
 {
-	bool TryCharge( Guid character, long connection, int amount );
-	void Refund( Guid character, long connection, int amount );
+	bool TryCharge( Guid operation, Guid character, long connection, int amount );
+	void Refund( Guid operation, Guid character, long connection, int amount );
 }
 
 /// <summary>Le sac possédé par un personnage : modèle, identité, propriétaire et contenu.</summary>
@@ -95,6 +112,23 @@ public sealed class BackpackInstance
 		return TransferResult.Ok;
 	}
 
+	/// <summary>Restitue un sac perdu avec son contenu, seulement si aucun sac n'est possédé. Tout ou rien.</summary>
+	public TransferResult Restore( BackpackDefinition definition, IReadOnlyList<ItemStack> stacks )
+	{
+		if ( Owned || definition == null || stacks == null ) return TransferResult.Unavailable;
+		if ( stacks.Count > definition.Slots ) return TransferResult.StackFull;
+		if ( stacks.Any( s => s?.Type == null || s.Quantity <= 0 || s.Quantity > s.Type.MaxStack ) ) return TransferResult.InvalidQuantity;
+		if ( stacks.Sum( s => (long)s.Type.Weight * s.Quantity ) > definition.MaxWeight ) return TransferResult.TooHeavy;
+		var content = NewContent( definition );
+		for ( int i = 0; i < stacks.Count; i++ )
+			content.Slots[i] = new ItemStack { Type = stacks[i].Type, Quantity = stacks[i].Quantity, Data = stacks[i].Data };
+		Definition = definition;
+		Content = content;
+		InstanceId = Guid.NewGuid();
+		Owned = Equipped = true;
+		return TransferResult.Ok;
+	}
+
 	/// <summary>Perte du sac (mort, vol...). null : aucun sac, ou sac protégé. Renvoie les piles perdues.</summary>
 	public IReadOnlyList<ItemStack> Lose()
 	{
@@ -150,7 +184,7 @@ public sealed class BackpackInstance
 			Array.Copy( saved, resized, Math.Min( saved.Length, resized.Length ) );
 			saved = resized;
 		}
-		if ( !InventorySaveCodec.TryRestore( saved, definition.Slots, definition.MaxWeight, find, out var content, out error ) )
+		if ( !InventorySaveCodec.TryRestore( saved, definition.Slots, definition.MaxWeight, find, out var content, out error, keepExcess: true ) )
 			return false;
 		if ( !data.BackpackEquipped && content.Slots.Any( s => s != null ) ) { error = "Sac non équipé avec contenu."; return false; }
 		Definition = definition;

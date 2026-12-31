@@ -1,3 +1,5 @@
+> Document historique. L’état actuel est décrit dans `FINAL-AUDIT.md` et `CHANGELOG-FIXES.md`.
+
 # Inventaire Union RP — audit et intégration
 
 ## Périmètre

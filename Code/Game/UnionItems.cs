@@ -33,12 +33,48 @@ public static class UnionItems
 		return removed;
 	}
 
+	/// <summary>Comportement déclaré par le fournisseur de cet objet, ou null.</summary>
+	public static IInventoryItemBehavior BehaviorFor( string itemId )
+	{
+		int split = itemId?.IndexOf( ':' ) ?? -1;
+		return split > 0 ? Registry.Get( itemId.Substring( 0, split ) ) as IInventoryItemBehavior : null;
+	}
+
+	public const string OverridesPath = "union-inventory/item-overrides.json";
+
+	public static ItemOverrides ReadOverrides( Action<string> report )
+	{
+		try
+		{
+			if ( !FileSystem.Data.FileExists( OverridesPath ) ) return new();
+			return Json.Deserialize<ItemOverrides>( FileSystem.Data.ReadAllText( OverridesPath ) ) ?? new();
+		}
+		catch ( Exception e )
+		{
+			report( $"{OverridesPath} illisible, ignoré : {e.Message}" );
+			return null;
+		}
+	}
+
+	/// <summary>Reconstruit le catalogue et dit, objet par objet, ce qui a été retenu.</summary>
+	public static ItemRegistryReport Inspect()
+	{
+		var report = new ItemRegistryReport();
+		Registry.Overrides = ReadOverrides( report.Errors.Add );
+		_catalog = Registry.Build( message => Log.Warning( $"[inventory] {message}" ), report );
+		return report;
+	}
+
 	/// <summary>À appeler après le montage d'un package ou la modification de ressources.</summary>
 	public static void Refresh() => _catalog = null;
 
 	public static ItemType Find( string id )
 	{
-		_catalog ??= Registry.Build( message => Log.Warning( $"[inventory] {message}" ) );
+		if ( _catalog == null )
+		{
+			Registry.Overrides = ReadOverrides( message => Log.Warning( $"[inventory] {message}" ) );
+			_catalog = Registry.Build( message => Log.Warning( $"[inventory] {message}" ) );
+		}
 		return id != null && _catalog.TryGetValue( id, out var type ) ? type : null;
 	}
 

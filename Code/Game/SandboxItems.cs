@@ -6,8 +6,12 @@ using Sandbox;
 namespace UnionInventory;
 
 /// <summary>Adaptateur des objets natifs de s&amp;box : prefabs portant un BaseInventoryItem.</summary>
-public sealed class SandboxItemProvider : IInventoryItemProvider
+public sealed class SandboxItemProvider : IInventoryItemProvider, IItemDiagnostics
 {
+	readonly List<IncompatibleItem> _incompatible = new();
+	public IEnumerable<IncompatibleItem> Incompatible => _incompatible;
+	public string Warning( string localId ) => "poids non fourni par s&box : valeur par défaut à confirmer ; rangeable, non équipable";
+
 	public const string Id = "sbox";
 	public const int MaxDataLength = 32768;
 
@@ -20,6 +24,7 @@ public sealed class SandboxItemProvider : IInventoryItemProvider
 
 	public IEnumerable<ItemType> GetItems( Action<string> report )
 	{
+		_incompatible.Clear();
 		foreach ( var file in ResourceLibrary.GetAll<PrefabFile>() )
 		{
 			var item = GameObject.GetPrefab( file.ResourcePath )?.GetComponent<BaseInventoryItem>( true );
@@ -27,6 +32,7 @@ public sealed class SandboxItemProvider : IInventoryItemProvider
 			if ( item is BaseAmmoPickup )
 			{
 				report( $"Munitions natives non prises en charge : {file.ResourcePath}." );
+				_incompatible.Add( new( file.ResourcePath.ToLowerInvariant(), item.DisplayName, "munitions natives (BaseAmmoPickup) non prises en charge" ) );
 				continue;
 			}
 			yield return new ItemType( file.ResourcePath.ToLowerInvariant(), item.DisplayName, 1, DefaultWeight,
@@ -37,32 +43,54 @@ public sealed class SandboxItemProvider : IInventoryItemProvider
 	/// <summary>Recrée dans le monde un objet natif à partir de son état sérialisé. Hôte uniquement.</summary>
 	public static bool TrySpawn( Scene scene, string data, Vector3 position )
 	{
+		var spawned = Prepare( scene, data, position );
+		if ( spawned == null ) return false;
+		try { Activate( spawned ); return true; }
+		catch ( Exception e )
+		{
+			spawned.Destroy();
+			Log.Error( $"[inventory] Objet natif non restauré : {e.Message}" );
+			return false;
+		}
+	}
+
+	internal static void Activate( GameObject spawned )
+	{
+		spawned.Enabled = true;
+		if ( Networking.IsActive ) spawned.NetworkSpawn();
+	}
+
+	/// <summary>
+	/// Recrée l'objet, désactivé et non répliqué. Pour une instance de prefab, l'état est un patch :
+	/// Deserialize recharge le prefab d'origine puis applique les modifications.
+	/// </summary>
+	internal static GameObject Prepare( Scene scene, string data, Vector3 position )
+	{
 		GameObject spawned = null;
 		try
 		{
-			if ( JsonNode.Parse( data ) is not JsonObject json ) return false;
+			if ( data == null || data.Length > MaxDataLength || JsonNode.Parse( data ) is not JsonObject json ) return null;
 			SceneUtility.MakeIdGuidsUnique( json );
 			using ( scene.Push() )
 			{
 				spawned = new GameObject();
 				spawned.Deserialize( json );
+				spawned.Enabled = false;
 			}
 			var item = spawned.GetComponent<BaseInventoryItem>( true );
 			if ( !item.IsValid() || !item.CanBeDropped )
 			{
 				spawned.Destroy();
-				return false;
+				return null;
 			}
-			spawned.Enabled = true;
 			spawned.WorldPosition = position;
-			if ( Networking.IsActive ) spawned.NetworkSpawn();
-			return true;
+			return spawned;
 		}
 		catch ( Exception e )
 		{
 			if ( spawned.IsValid() ) spawned.Destroy();
 			Log.Error( $"[inventory] Objet natif non restauré : {e.Message}" );
-			return false;
+			return null;
 		}
 	}
 }
@@ -85,17 +113,29 @@ public sealed class UnionNativePickup : BaseInventoryComponent
 			return;
 		}
 		var union = Components.GetInAncestorsOrSelf<InventoryComponent>();
-		if ( union.IsValid() ) union.TakeNativeItem( item, this );
+		if ( union.IsValid() ) union.PickupNative( item, this );
 	}
+
+	/// <summary>Validation native complète de s&amp;box (objet libre, OnCanPickup, objet tout juste lâché).</summary>
+	internal bool Accepts( BaseInventoryItem item ) => CanPickupWorldItem( item );
 }
 
 public sealed partial class InventoryComponent
 {
+	// Chemin déclenché par un joueur : même limite de fréquence que les autres demandes.
+	internal void PickupNative( BaseInventoryItem item, UnionNativePickup bridge )
+	{
+		if ( _limiter.TryTake( RealTime.Now ) ) TakeNativeItem( item, bridge );
+	}
+
 	/// <summary>Hôte uniquement. Range un objet natif posé dans le monde, avec son état.</summary>
 	public TransferResult TakeNativeItem( BaseInventoryItem item, BaseInventoryComponent bridge )
 	{
-		if ( !Networking.IsHost || !item.IsValid() || item.GameObject.IsDestroyed || item.Inventory != null ||
-			!item.CanPickup( bridge ) || Vector3.DistanceBetween( WorldPosition, item.WorldPosition ) > 180 )
+		if ( !Networking.IsHost || Blocked || !IsReady || !item.IsValid() || item.GameObject.IsDestroyed || item.Inventory != null || !item.GameObject.Enabled ||
+			// Même condition que la restitution : sinon l'objet ne pourrait plus être déposé.
+			!item.CanBeDropped ||
+			!(bridge is UnionNativePickup union ? union.Accepts( item ) : item.CanPickup( bridge )) ||
+			Vector3.DistanceBetween( WorldPosition, item.WorldPosition ) > 180 || !CanSee( item.GameObject ) )
 			return TransferResult.Unavailable;
 		var source = item.GameObject.IsPrefabInstanceRoot ? item.GameObject.PrefabInstanceSource : null;
 		var type = string.IsNullOrEmpty( source ) ? null : UnionItems.Find( SandboxItemProvider.ItemId( source ) );
@@ -108,9 +148,13 @@ public sealed partial class InventoryComponent
 		if ( data == null || data.Length > SandboxItemProvider.MaxDataLength ) return TransferResult.Unavailable;
 		var result = TransferService.FindDestination( type, 1, data, out var destination,
 			Bag, Pack.Equipped ? Pack.Content : null );
-		if ( destination == null || !destination.Add( type, 1, data ) ) return result;
+		if ( destination == null ) return result;
+		var undo = destination.Snapshot();
+		if ( !destination.Add( type, 1, data ) ) return result;
+		if ( !Commit( undo ) ) { Push(); return TransferResult.Unavailable; }
+		// Destroy peut être différé : désactivé tout de suite pour qu'une seconde demande soit refusée.
+		item.GameObject.Enabled = false;
 		item.GameObject.Destroy();
-		SaveCharacterChange();
 		Push();
 		return TransferResult.Ok;
 	}
