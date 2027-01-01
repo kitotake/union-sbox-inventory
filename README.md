@@ -26,7 +26,7 @@ Mains, poches, trois sacs, objets au sol, coffres, vendeurs, marché noir et pan
 
 # Version C# (référence)
 
-La suite de cette page ne concerne que la version C#. Son interface utilise Razor et SCSS. Le dossier `ui/` est une ancienne démo web, qui ne sert pas au jeu.
+La suite de cette page ne concerne que la version C#. Son interface utilise Razor et SCSS. Les anciens rapports sont dans `docs/archives/`.
 
 ## Utilisation
 

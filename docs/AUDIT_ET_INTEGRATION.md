@@ -1,4 +1,4 @@
-> Document historique. L’état actuel est décrit dans `FINAL-AUDIT.md` et `CHANGELOG-FIXES.md`.
+> Document historique. La suite est dans `archives/FINAL-AUDIT.md` et `archives/CHANGELOG-FIXES.md`.
 
 # Inventaire Union RP — audit et intégration
 
