@@ -1,0 +1,24 @@
+{
+  "AddonId": "f71d8f75-50db-4c94-b663-e7c9e96f2c93",
+  "Name": "Union Inventory csx (prototype)",
+  "Description": "Prototype de l’inventaire Union en scripts. Ne pas activer en même temps que la version C#.",
+  "InjectInEditor": true,
+  "GlobalConfigType": "",
+  "GlobalBaseConfig": "{}",
+  "Contents": [],
+  "Permissions": [
+    {
+      "Identifier": "admin",
+      "Name": "Administrer l’inventaire",
+      "Description": "Ouvrir le panel F7 et donner des objets Union.",
+      "Category": "Union Inventory"
+    }
+  ],
+  "Suggestions": {
+    "Jobs": [],
+    "Content": [],
+    "MarketItems": []
+  },
+  "__references": [],
+  "__version": 0
+}

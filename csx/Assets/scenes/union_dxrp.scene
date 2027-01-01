@@ -1,0 +1,212 @@
+{
+  "__guid": "f5970d75-f8d5-4aaa-9daa-eec9fc102751",
+  "GameObjects": [
+    {
+      "__guid": "84e03202-2922-4854-adce-6e04f1fa03e8",
+      "__version": 2,
+      "__Prefab": {
+        "Id": "3ca2d4cd-48ae-49d4-be9d-fcc3d229589d",
+        "Path": "prefabs/core.prefab"
+      },
+      "__PrefabInstancePatch": {
+        "AddedObjects": [],
+        "RemovedObjects": [],
+        "PropertyOverrides": [
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "aa450cd2-18d6-40da-a11a-a3a21060beaa"
+            },
+            "Property": "LastRepairTime",
+            "Value": {
+              "Absolute": 0,
+              "Relative": 2103.7634
+            }
+          }
+        ],
+        "MovedObjects": []
+      },
+      "__PrefabIdToInstanceId": {
+        "e237b3b6-67f2-4a25-abba-103a472e15d2": "84e03202-2922-4854-adce-6e04f1fa03e8",
+        "b999d0ce-4883-4f99-ba80-07bd9603540c": "e1eb434d-c45d-4f87-bd11-ee2a6338a091",
+        "fb380380-a3d2-43c2-8e6d-f8d04a3592e0": "467566a8-b731-40b7-9e7a-a5d585eae1a1",
+        "bb68b613-9ce7-453e-b9c9-01d922705890": "6ea328a8-64af-4826-bb44-ecf4a1515589",
+        "eee428f4-69a6-42ef-ae6b-65f5744eab7a": "6676b0d1-48e1-4cd9-a8fa-275115580d10",
+        "4c778bea-0a5c-4bb0-8f09-a1be9e3b04b9": "06e57555-73d1-48a5-b0ab-3334d3605e6d",
+        "6a40179e-125e-4808-a1a2-e3e2d29e2770": "eceb9c91-c182-4b95-bc61-927d7ab23651",
+        "8d51535d-661d-4d26-9682-85dde09b2d1d": "957da88b-23d0-875c-ab66-08d2582d9494",
+        "f746341f-4f8e-416d-a1ca-a683424f2658": "2c02efc9-8f47-859d-9f52-6ce7bc8e8476",
+        "2aada8ab-fbcb-40a0-87cd-72b943c2b073": "4fb02968-f874-80ae-93c8-0a9d9bd88671",
+        "bb9c9ed4-fdc6-420f-ad03-49f7b4c438c7": "1cb1826f-f747-85cc-9d1a-9bd11cc6293c",
+        "a13b2d61-51af-4107-9236-4cbf59fefa29": "aa8a21e0-91a2-8e20-9168-3626f2553b88",
+        "f2b918b5-f90f-488c-b5ff-0b07b008a654": "5567ec32-91c7-8729-b594-50c542679477",
+        "da8d4245-caf3-4ac4-a15a-8bd3cf896cc5": "1086839e-591b-8684-aa46-5402ac80d4b3",
+        "c733b819-8063-48a5-9fd6-fd65d0e73e6e": "1c9c6cb2-40d9-806c-a119-c27d6d8ef22c",
+        "a941e488-8e5e-413e-970c-38e583dfb2bc": "11f638a9-690c-88ea-a7d8-06ab7af70383",
+        "efe2850c-9ef4-4363-beba-99175a263007": "614d0bf6-008b-856c-acd8-c4eda74f139b",
+        "c90155ff-1bd6-49ef-a535-bf7ace4616fb": "56ac893c-a817-89a2-bf87-5367b2806ff3",
+        "1bdb127a-0dc2-48fe-8751-9e86cb372a76": "109145a9-8d59-858f-9a9d-dd0e17151e71",
+        "23455001-7f29-4ecd-a1a1-94d59fb9e8af": "4329acab-de5b-824e-a290-2fbc7496b27d",
+        "df6198ab-a061-49e9-8390-70aa49ae2b72": "4fea613e-efb3-83bc-9a3b-384b2e216e8c",
+        "588bba77-7a2f-4703-9a3d-80eb2ea48882": "14a1d956-81eb-8ff9-9eea-6158ad16867b",
+        "7058ef0d-0cd4-4c1a-a53b-44947621c22e": "be47d922-61a0-874a-aba6-a42360d9ac51",
+        "a3361b18-6dd3-4caa-9a9a-03e648d77b17": "4626929b-9b27-495a-a3a7-9c7bd0600bd0",
+        "aa450cd2-18d6-40da-a11a-a3a21060beaa": "ed188daf-a30c-45f0-a0c8-e172cd842a6c",
+        "70340812-83a3-4db9-b5c1-2d4088a8b25e": "c8aae3ba-69b6-4b05-b0be-7d8a168b24f3",
+        "771d5c55-fcc9-45c5-a455-3e6d3251eb61": "fc81f69e-f964-47dd-b24a-905c0111f3c8",
+        "8ed85e3a-2dfc-4791-8da0-42f1adc7d804": "69a0507d-0ad1-4beb-bb8e-bab241cc2df0",
+        "405a89d3-03dc-49eb-8e8a-9a452597f567": "ad16ede2-459b-43ec-b30b-e5f07b570bf5",
+        "61e83893-d88b-45fa-98fe-eaeae6febb62": "f978082f-7af8-42d6-9dfa-18f44fae0d3b",
+        "d8f7edb3-39b5-4e7a-8263-c0f49effeb57": "6703ff44-342c-473d-985a-2d3c0fb558a7",
+        "7f4d4993-5d45-4215-bd12-8a914cf33030": "d2bf512b-f9bf-447b-960a-82db9ec946cc",
+        "2a674a66-e755-4b31-8d77-df2562bac68d": "04e3fa69-3c24-463e-920a-9f9bfd04b05a",
+        "ea736b63-f807-45d6-ac30-75eef000f451": "0555084a-209d-4110-8517-84a6273efd19",
+        "dcba2133-ca3d-406e-bb61-e32f84060d30": "81c725d3-7fd2-496c-8cec-16a68f59ee83",
+        "158560f4-fb41-4778-a78c-a13e8cb4e7ef": "d075f4f2-c941-8133-81eb-97e284f8b454",
+        "b3f1d6a2-4e57-4c8b-9a10-7d2e6f9c4a51": "69b47efa-f7af-898a-bef9-176607b83624",
+        "6322be43-9b42-4bc8-9fd4-0a0c3d853c13": "a524985c-bac0-4829-a9a5-b2f480ccf633",
+        "038160fa-2f54-4dcb-bd89-5e8b50140b4f": "cd6b91eb-c661-4a44-bbd7-3f2cc18faf5a",
+        "2e8dde29-1397-46e4-acab-5aa89624330e": "8fe6d0a6-e4bf-8c3f-a567-c6495e48b09c",
+        "ab9eae85-67b5-49a6-a1c9-a5abac6d2c64": "6bfcac5c-8af0-8b9c-8ce8-7666d8bdec26",
+        "8bd85984-eb2c-49aa-bba3-6f4ce1d4d581": "f89ff1ed-e065-8183-bcf1-fbf56d049085",
+        "b007fa46-54e7-4531-9e23-33051134b82f": "138c1d78-1530-8a11-88dc-56bb97948530",
+        "f9bfa9c6-31d1-43c1-b7ea-873aac74f34b": "9cded154-eba1-415a-9f51-5cd9f1799960",
+        "a76b3fb3-d0f2-4d9a-8ac2-68150dd4c418": "d1d6c376-3aa8-4606-bf63-691d1917bacf",
+        "8fe2d568-d58e-421c-983d-d3fe1ef53bb6": "8e93f15d-4085-4062-997a-eb9350c1a8b2",
+        "1f5c4980-ed18-4678-abb2-e739a17393e6": "ff22fd40-2c27-480c-b00e-01ff465439e1",
+        "8b87d6bc-df83-4817-88ed-1dd94f89be74": "e4d0f4cb-dcbd-4274-b7d6-a7e757f52d04",
+        "4950a2cc-a4d0-4364-b5ca-af94930dc002": "75de1c46-2690-45b8-856b-be1d7472a4a7",
+        "854f28e4-adfb-4ce6-a4b1-d58c1ce3b507": "aabfe459-1a93-4e7f-bd45-6eb82b97cefc",
+        "a55df077-ccbd-445f-8bd9-622ee02922da": "f03bb14e-6d2d-4789-a3fe-5265f6f3c893",
+        "66f75654-d094-4f72-bbb4-93dac2cbd9ca": "d3c6817d-24b7-4ce9-a910-cd23507399d0",
+        "448e90a2-718d-4298-81a7-cf68ff32d0ba": "9986d4d0-dc9e-4176-91f6-b6329771feb2",
+        "c97861aa-b1f7-4243-9dad-cfddf8e9dbe9": "66c6fef6-6da6-4901-bccf-ed909a35d414",
+        "33724108-1c5c-47f6-ad64-28e3eb52dfea": "018e2d3d-fd18-4833-9de1-6686aa72bebd",
+        "ffbe1951-d3ca-4ee0-beda-cd4c6e43277f": "61af0afe-17ad-4a8d-9a74-fa16989ec67c",
+        "aeae26a8-832a-4583-b83e-c66641c54748": "a80358b2-adda-4c42-87ea-14930afec3e1",
+        "e91dac36-858a-48c6-95e5-44f87bf38afb": "8dcf9a8c-13dc-89e3-bf00-57d23efa65bd",
+        "aaecf5ef-e321-4d9f-b8a9-b36bf17af383": "246328d4-5f02-4517-bc13-32eaa5d3787c",
+        "a6e8c291-ef7b-43c6-b771-4d460d0c04e1": "b98f7b84-14ef-4b25-bbf2-46e78a80e40f",
+        "6afda59a-a84d-43bb-8582-8f648efbff63": "2a3ade57-7602-429d-8ee7-2fa96a2e6414",
+        "5a75dc11-00d7-4291-83c0-4770ef8dfb6f": "13b422bb-399b-4cff-842a-0c2edfd6386e"
+      }
+    },
+    {
+      "__guid": "5566448f-646b-47ec-853a-ce9b391860f9",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Map",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "map",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.MapInstance",
+          "__guid": "1335aca9-0780-4a2b-9805-dc9de22a3689",
+          "__enabled": true,
+          "Flags": 0,
+          "__version": 1,
+          "EnableCollision": true,
+          "MapName": "thieves.rpdowntown3t",
+          "NoOrigin": false,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OnMapLoaded": null,
+          "OnMapUnloaded": null,
+          "UseMapFromLaunch": false
+        },
+        {
+          "__type": "Dxura.RP.Game.MapFitter",
+          "__guid": "c11a1045-cabd-49af-afd7-99a3cef5daac",
+          "__enabled": true,
+          "Flags": 0,
+          "FittedMapPrefabs": {
+            "3834411495": {
+              "_type": "gameobject",
+              "prefab": "prefabs/maps/rp_downtown_3t_fitting.prefab"
+            },
+            "dxura.rp_downtown_scuffed": {
+              "_type": "gameobject",
+              "prefab": "prefabs/maps/rp_downtown_scuffed_fitting.prefab"
+            },
+            "dxura.rp_flat": {
+              "_type": "gameobject",
+              "prefab": "prefabs/maps/rp_flat.prefab"
+            }
+          },
+          "GlassPrefab": {
+            "_type": "gameobject",
+            "prefab": "prefabs/world/glass.prefab"
+          },
+          "MapInstance": {
+            "_type": "component",
+            "component_id": "1335aca9-0780-4a2b-9805-dc9de22a3689",
+            "go": "5566448f-646b-47ec-853a-ce9b391860f9",
+            "component_type": "MapInstance"
+          },
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null
+        }
+      ],
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "NetworkInterpolation": true,
+    "PhysicsMode": "Physics3D",
+    "TimeScale": 1,
+    "WantsSystemScene": true,
+    "Metadata": {},
+    "NavMesh": {
+      "Enabled": false,
+      "IncludeStaticBodies": true,
+      "IncludeKeyframedBodies": true,
+      "EditorAutoUpdate": true,
+      "AgentHeight": 64,
+      "AgentRadius": 16,
+      "AgentStepSize": 18,
+      "AgentMaxSlope": 40,
+      "GenerateLinks": false,
+      "AgentMaxDrop": 192,
+      "AgentMaxJumpDistance": 250,
+      "AgentMaxJumpHeight": 80,
+      "ExcludedBodies": "",
+      "IncludedBodies": "",
+      "DeferGeneration": false,
+      "CustomBounds": false
+    },
+    "GameObjectSystems": {
+      "Sandbox.Clutter.ClutterGridSystem": {
+        "Storage": {
+          "$blob": "91eee243-c65c-8086-a4bb-6778a76b101e",
+          "$refs": []
+        }
+      },
+      "Sandbox.SelectionSetsSystem": {
+        "Data": {
+          "SelectionSets": []
+        }
+      }
+    }
+  },
+  "ResourceVersion": 3,
+  "Title": null,
+  "Description": null,
+  "__references": [],
+  "__version": 3
+}

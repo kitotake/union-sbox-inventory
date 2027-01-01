@@ -57,6 +57,29 @@ InventoryComponent.ReloadCatalog( Scene.Current );
 Check( "poids par défaut explicite appliqué", Find()?.Weight == 1200 );
 Check( "le poids par défaut n'active aucune entité", UnionItems.Find( foodId ) == null );
 
+// --- variantes : plusieurs entités du mode de jeu partagent un même contenu d'addon (imprimantes DXRP)
+{
+	var mode = Mode();
+	var shared = Guid.NewGuid();
+	var variants = new[] { "Bronze", "Argent" }.Select( name =>
+	{
+		var c = new GameModeAddonContentDto { Id = Guid.NewGuid(), AddonContentId = shared, Name = name, Grouping = "", PrimaryReference = "printer.prefab" };
+		mode.Contents.Add( c );
+		mode.Entities.Add( new() { Id = Guid.NewGuid(), GameModeAddonContentId = c.Id, Label = name } );
+		return c;
+	} ).ToArray();
+	Config.Current.GameMode = mode;
+	var variantReport = ItemAdmin.WriteReport();
+	Check( "variantes : aucun identifiant en double", variantReport.Duplicates.Count == 0 && variantReport.Errors.Count == 0 );
+	Check( "variantes : chacune a son objet", variants.All( c => variantReport.Entries.Count( x => x.Id == DxrpMapping.EntityItemId( c.Id ) && x.Label == c.Name ) == 1 ) );
+	Check( "variantes : chaque identifiant rend la bonne entité", variants.All( c => DxrpItemProvider.ResolveEntity( DxrpMapping.EntityItemId( c.Id ) )?.Label == c.Name ) );
+	Check( "variantes : une entité seule garde son identifiant", variantReport.Entries.Any( x => x.Id == foodId )
+		&& DxrpItemProvider.ResolveEntity( foodId )?.Id == foodEntity.Id );
+	Config.Current.GameMode = Mode();
+	FileSystem.Data.Files[UnionItems.OverridesPath] = Json.Serialize( new ItemOverrides { DefaultWeight = 1200 } );
+	InventoryComponent.ReloadCatalog( Scene.Current );
+}
+
 // --- joueur
 var go = new GameObject();
 var player = go.Add( new Player() );
@@ -343,13 +366,167 @@ Release();
 
 // --- touches
 bridge.Tick();
-Input.Held.Clear(); Input.Cleared.Clear();
-bridge.Keys();
-Check( "sans Alt : les touches DXRP ne sont pas touchées", InventoryComponent.HotbarModifier == "alt" && Input.Cleared.Count == 0 );
-Input.Held.Add( "alt" );
-bridge.Keys();
-Check( "Alt maintenu : Slot1 à Slot5 retirés à DXRP", Input.Cleared.SetEquals( new[] { "Slot1", "Slot2", "Slot3", "Slot4", "Slot5" } ) );
+var digits = Enumerable.Range( 1, 9 ).Select( i => $"Slot{i}" ).Append( "SlotPrev" ).Append( "SlotNext" ).ToArray();
+var readKeys = typeof( InventoryComponent ).GetMethod( "ReadHotbarKeys", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance );
+void Reserve() { Input.Cleared.Clear(); bridge.Keys(); }
+void Tap( int key ) { Input.Tapped.Clear(); Input.Tapped.Add( key.ToString() ); RealTime.Now += 10; readKeys.Invoke( inv, null ); Input.Tapped.Clear(); }
 Input.Held.Clear();
+for ( int i = 1; i <= 9; i++ ) Input.Held.Add( i.ToString() );
+Reserve();
+Check( "1 à 9 et molette : retirés à DXRP", InventoryComponent.SharedDigitKeys && Input.Cleared.SetEquals( digits ) );
+player.CantSwitch = true;
+Reserve();
+Check( "équipement verrouillé par DXRP : il garde ses touches", Input.Cleared.Count == 0 );
+player.CantSwitch = false;
+player.IsSeatHandsOnly = true;
+Reserve();
+Check( "assis à une table de jeu : DXRP garde ses touches", Input.Cleared.Count == 0 );
+player.IsSeatHandsOnly = false;
+Input.Held.Add( "alt" );
+Reserve();
+Check( "Alt + chiffre : DXRP garde la touche", Input.Cleared.Count == 0 );
+Input.Held.Remove( "alt" );
+Sandbox.UI.InputFocus.Current = new Sandbox.UI.TextEntry();
+Reserve();
+Check( "saisie de texte : DXRP non filtré", Input.Cleared.Count == 0 );
+Reset();
+inv.Give( "sandwich", 1 );
+inv.Move( InventoryArea.Pocket, 0, InventoryArea.Hands, 2, 1, "sandwich", Box( "Bag" ).Revision( 0 ), Box( "Hands" ).Revision( 2 ) );
+Tap( 3 );
+Check( "saisie de texte : aucune sélection", inv.SelectedHand == 0 );
+Sandbox.UI.InputFocus.Current = new Sandbox.UI.Panel();
+Tap( 3 );
+Check( "focus sur un bouton : la case occupée est sélectionnée", inv.SelectedHand == 2 );
+Tap( 5 );
+Check( "case vide : sélectionnée elle aussi", inv.SelectedHand == 4 );
+{
+	var settle = typeof( InventoryComponent ).GetMethod( "ApplyScrolledHand", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance );
+	var asked = new List<int>();
+	var request = InventoryComponent.EquipHandRequest;
+	InventoryComponent.EquipHandRequest = ( _, i ) => asked.Add( i );
+	inv.SelectHand( 0 );
+	RealTime.Now += 10;
+	inv.ScrollHand( -1 );
+	Check( "molette : boucle de la case 1 à la case 9", inv.SelectedHand == 8 );
+	for ( int i = 0; i < 3; i++ ) inv.ScrollHand( 1 );
+	settle.Invoke( inv, null );
+	Check( "molette en mouvement : rien demandé à l'hôte", inv.SelectedHand == 2 && asked.Count == 0 && inv.View.SelectedHand == 0 );
+	RealTime.Now += 1;
+	settle.Invoke( inv, null );
+	settle.Invoke( inv, null );
+	Check( "molette arrêtée : une seule demande, pour la case finale", asked.SequenceEqual( new[] { 2 } ) && inv.View.SelectedHand == 2 );
+	player.CantSwitch = true;
+	inv.ScrollHand( 1 );
+	Tap( 1 );
+	Check( "équipement verrouillé : la barre Union ne bouge pas", inv.SelectedHand == 2 );
+	player.CantSwitch = false;
+	InventoryComponent.EquipHandRequest = request;
+}
+Sandbox.UI.InputFocus.Current = null;
+inv.SelectHand( 0 );
+Input.Held.Add( "alt" );
+Tap( 3 );
+Check( "Alt + chiffre : la barre Union ne bouge pas", inv.SelectedHand == 0 );
+Input.Held.Clear();
+player.Statuses.Add( Constants.StunStatus );
+Tap( 3 );
+Check( "étourdi : sélection refusée", inv.SelectedHand == 0 && inv.View.SelectedHand == 0 );
+player.Statuses.Clear();
+
+// --- touche d'une case : sortir puis ranger l'arme
+Reset();
+var taken = player.GiveHost( dto );
+DxrpItemProvider.AmmoOf( taken ).UpdateAmmoValues( 3, 9 );
+player.CurrentEquipment = taken;
+inv.StoreHeldEquipment();
+int takenSlot = Array.FindIndex( Box( "Bag" ).Slots, x => x?.Type.Id == itemId );
+inv.Move( InventoryArea.Pocket, takenSlot, InventoryArea.Hands, 4, 1, itemId, Box( "Bag" ).Revision( takenSlot ), Box( "Hands" ).Revision( 4 ) );
+void Press( int slot ) { RealTime.Now += 10; inv.ApplyEquipHand( slot ); }
+Press( 4 );
+Check( "touche : arme sortie, plus dans l'inventaire", player.Equipment.Count == 1 && Held( itemId ) == 0 && inv.DrawnHand == 4 );
+Check( "touche : munitions restaurées", DxrpItemProvider.AmmoOf( player.Equipment[0] ) is { Ammo: 3, ReserveAmmo: 9 } );
+Press( 4 );
+Check( "même touche : arme rangée dans sa case", player.Equipment.Count == 0 && Box( "Hands" ).Slots[4]?.Type.Id == itemId && Held( itemId ) == 1 && inv.DrawnHand == -1 );
+Press( 4 );
+var wheelHands = player.GiveHost( new() { Id = Guid.NewGuid(), GameModeAddonContentId = Constants.HandsEquipmentId }, true, false );
+Press( 4 );
+Check( "mains prises par la roue : la touche reprend l'arme sans la ranger", player.CurrentEquipment != wheelHands && Held( itemId ) == 0 && inv.DrawnHand == 4 );
+player.Equipment.Remove( wheelHands );
+Press( 4 );
+Check( "puis la même touche la range", Held( itemId ) == 1 && inv.DrawnHand == -1 );
+for ( int i = 0; i < 6; i++ ) Press( 4 );
+Check( "appuis répétés : jamais de copie", player.Equipment.Count + Held( itemId ) == 1 );
+Press( 4 );
+player.Equipment.Clear();
+Press( 4 );
+Check( "arme retirée par DXRP : rien n'est recréé", player.Equipment.Count == 0 && Held( itemId ) == 0 && inv.DrawnHand == -1 );
+
+// --- passer d'une arme à une autre
+var secondContent = new GameModeAddonContentDto { Id = Guid.NewGuid(), AddonContentId = Guid.NewGuid(), Name = "Seconde arme",
+	Grouping = "Primary", IconPath = "icons/test.png", PrimaryReference = "test.prefab" };
+var secondDto = new GameModeEquipmentDto { Id = Guid.NewGuid(), GameModeAddonContentId = secondContent.Id };
+Config.Current.GameMode.Contents.Add( secondContent );
+Config.Current.GameMode.Equipments.Add( secondDto );
+InventoryComponent.ReloadCatalog( Scene.Current );
+var secondId = DxrpMapping.ItemId( secondContent.AddonContentId );
+Reset();
+Box( "Hands" ).Add( Find(), 1 );
+Box( "Hands" ).Add( UnionItems.Find( secondId ), 1 );
+Press( 0 );
+Press( 1 );
+Check( "changement d'arme : la première retourne dans sa case", player.Equipment.Count == 1 && player.Equipment[0].EquipmentId == secondContent.Id
+	&& Box( "Hands" ).Slots[0]?.Type.Id == itemId && Box( "Hands" ).Slots[1] == null && inv.DrawnHand == 1 );
+Press( 1 );
+Check( "puis rangement : les deux armes sont dans l'inventaire", player.Equipment.Count == 0 && Held( itemId ) == 1 && Held( secondId ) == 1 );
+Config.Current.GameMode.Contents.Remove( secondContent );
+Config.Current.GameMode.Equipments.Remove( secondDto );
+InventoryComponent.ReloadCatalog( Scene.Current );
+Reset();
+
+// --- sauvegarde liée au SteamID
+var idA = InventoryComponent.CharacterIdFor( 76561198000000001 );
+Check( "identifiant : stable, distinct, vide sans SteamID", idA == InventoryComponent.CharacterIdFor( 76561198000000001 )
+	&& idA != InventoryComponent.CharacterIdFor( 76561198000000002 ) && InventoryComponent.CharacterIdFor( 0 ) == Guid.Empty );
+InventoryComponent Join( long steamId )
+{
+	var body = new GameObject();
+	body.Add( new Player() );
+	var component = body.Add( new InventoryComponent { StartWithBackpack = false } );
+	RealTime.Now += 10;
+	component.EnsurePlayerCharacter( steamId );
+	return component;
+}
+var first = Join( 42 );
+first.Give( "sandwich", 3 );
+first.GameObject.Destroy();
+var back = Join( 42 );
+Check( "reconnexion : inventaire retrouvé", back.IsReady && back.View.Bag.Concat( back.View.Hands ).Where( x => x?.Id == "sandwich" ).Sum( x => x.Quantity ) == 3 );
+back.GameObject.Destroy();
+
+// --- panel administrateur
+var remote = new Connection { SteamId = new SteamId { Value = 99 } };
+inv.Network.Owner = remote;
+Rpc.Caller = remote;
+Networking.IsActive = true;
+void Ask( Action request ) { RealTime.Now += 10; request(); }
+Check( "sans rang : accès refusé, aucun objet envoyé", !inv.CanAdmin() && inv.BuildAdminView() is { Allowed: false, Items.Length: 0 } );
+var untouched = FileSystem.Data.Files[UnionItems.OverridesPath];
+Ask( () => inv.RequestAdminUpdate( "sandwich", "Volé", 1, true, true ) );
+Check( "sans rang : modification refusée", FileSystem.Data.Files[UnionItems.OverridesPath] == untouched );
+RankSystem.Grants.Add( (player.SteamId, InventoryComponent.DefaultAdminPermission) );
+var catalog = inv.BuildAdminView();
+Check( "avec rang : catalogue fourni", catalog.Allowed && catalog.Items.Any( x => x.Id == itemId ) );
+Ask( () => inv.RequestAdminUpdate( itemId, "Fusil", 2500, true, false ) );
+Check( "avec rang : modification appliquée", UnionItems.Find( itemId ) is { Label: "Fusil", Weight: 2500, CanStore: false } );
+Ask( () => inv.RequestAdminUpdate( itemId, new string( 'x', 65 ), 1, true, true ) );
+Check( "nom trop long : refusé", UnionItems.Find( itemId ).Weight == 2500 );
+RankSystem.Grants.Clear();
+// Les sections suivantes repartent de la configuration d'avant le panel.
+FileSystem.Data.Files[UnionItems.OverridesPath] = untouched;
+InventoryComponent.ReloadCatalog( Scene.Current );
+Networking.IsActive = false;
+inv.Network.Owner = sent;
+Rpc.Caller = sent;
 
 // --- rechargement du catalogue : ni perte ni blocage
 Reset();
@@ -499,5 +676,39 @@ given.CanDrop = true;
 player.IsDead = true;
 Check( "joueur mort : pas de bouton", InventoryComponent.HeldEquipmentLabel( inv ) == null );
 player.IsDead = false;
+
+// --- /giveitem
+var people = new List<GivePlayer> { new( 76561190000000001, "Admin", "kito" ), new( 76561190000000002, "Ahmed Benali", "ahmed" ),
+	new( 76561190000000003, "Sam", "sam1" ), new( 76561190000000004, "Sam", "sam2" ) };
+var things = new List<GiveItem> { new( "bread", "Pain" ), new( "dxrp:equipment/a", "Pistolet lourd" ), new( "x:a", "Double" ), new( "x:b", "Double" ) };
+GiveItemRequest Read( string line ) => GiveItemRequest.Parse( line.Split( ' ', StringSplitOptions.RemoveEmptyEntries ), 76561190000000001, people, things );
+Check( "me et identifiant", Read( "me bread 10" ) is { Error: null, Quantity: 10, Target.SteamId: 76561190000000001 } );
+Check( "nom et SteamID", Read( "Ahmed bread 5" ).Target.SteamId == 76561190000000002 && Read( "76561190000000003 Pain 1" ).Target.SteamId == 76561190000000003 );
+Check( "noms avec espaces", Read( "Ahmed Benali Pistolet lourd 1" ) is { Error: null, Item.Id: "dxrp:equipment/a" } );
+Check( "joueur ambigu refusé", Read( "Sam bread 1" ).Error.Contains( "SteamID" ) );
+Check( "objet ambigu refusé", Read( "me Double 1" ).Error.Contains( "x:a" ) );
+Check( "objet inconnu", Read( "me caillou 1" ).Error == "Objet introuvable : caillou" );
+Check( "joueur inconnu", Read( "Zoe bread 1" ).Error.StartsWith( "Joueur introuvable" ) );
+foreach ( var q in new[] { "0", "-1", "1.5", "99999999999", "abc" } )
+	Check( $"quantité refusée : {q}", Read( $"me bread {q}" ).Error.StartsWith( "Quantité" ) );
+Check( "syntaxe incomplète : aide", Read( "me bread" ) == null );
+
+FileSystem.Data.Files[UnionItems.OverridesPath] = Json.Serialize( new ItemOverrides { DefaultWeight = 100 } );
+InventoryComponent.ReloadCatalog( Scene.Current );
+GameUtils.Players = new() { player };
+var command = new GiveItemCommand();
+int Stored() => inv.View.Bag.Count( x => x?.Id == itemId );
+int beforeGive = Stored();
+var line = new[] { "me", itemId, "1" };
+RankSystem.Admins.Clear();
+command.ExecuteHost( player, line, "" );
+Check( "sans permission : rien n'est donné", Stored() == beforeGive && Chat.Last.Contains( "Permission" ) );
+RankSystem.Admins.Add( player.SteamId );
+command.ExecuteHost( player, line, "" );
+Check( "admin : objet ajouté à Union Inventory", Stored() == beforeGive + 1 && Chat.Last.Contains( "donné à Admin" ) );
+command.ExecuteHost( player, new[] { "me", itemId, "50" }, "" );
+Check( "quantité qui ne tient pas : rien n'est ajouté", Stored() == beforeGive + 1 && Chat.Last.Contains( "refusé" ) );
+command.ExecuteHost( player, new[] { "me", foodId, "1" }, "" );
+Check( "entité sans poids : motif affiché", Chat.Last.Contains( "Poids non configuré" ) );
 
 return failed;

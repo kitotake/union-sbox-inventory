@@ -1,0 +1,34 @@
+{
+  "Title": "Union Inventory csx (prototype)",
+  "Type": "addon",
+  "Org": "local",
+  "OrgTitle": null,
+  "Ident": "union_inventory_csx",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": "scripts/*\naddons/*\nicons/*",
+  "PublishUsedAssetsOnly": false,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": null,
+  "IsStandaloneOnly": false,
+  "AI": {
+    "EnableMcpCommunication": true
+  },
+  "Metadata": {
+    "MaxPlayers": 64,
+    "MinPlayers": 1,
+    "TickRate": 50,
+    "GameNetworkType": "Multiplayer",
+    "MapSelect": "Unrestricted",
+    "MapList": [
+      "thieves.rpdowntown3t"
+    ],
+    "RankType": "None",
+    "PerMapRanking": false,
+    "LeaderboardType": "None",
+    "CsProjName": "",
+    "StartupScene": "scenes/union_dxrp.scene",
+    "ParentPackage": "dxura.rp"
+  }
+}

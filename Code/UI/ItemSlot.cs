@@ -13,6 +13,8 @@ public sealed class ItemSlot : Panel
 	public bool IsActiveHand { get; set; }
 
 	public override bool WantsDrag => Item != null;
+	public override bool HasTooltip => Item != null && Menu?.Dragging != true;
+	protected override Panel CreateTooltipPanel() => ItemTooltip.Build( Menu, Item );
 
 	protected override void OnParametersSet()
 	{
@@ -22,11 +24,9 @@ public sealed class ItemSlot : Panel
 		SetClass( "active-hand", IsActiveHand );
 		SetClass( "empty", Item == null );
 		DeleteChildren( true );
-		Tooltip = null;
 		if ( Area == InventoryArea.Hands )
 			AddChild( new Label { Text = (Index + 1).ToString(), Classes = "slot-key" } );
 		if ( Item == null ) return;
-		Tooltip = string.IsNullOrEmpty( Item.Description ) ? Item.Label : $"{Item.Label}\n{Item.Description}";
 		if ( !string.IsNullOrEmpty( Item.IconPath ) )
 		{
 			var image = AddChild<Image>();
@@ -55,10 +55,14 @@ public sealed class ItemSlot : Panel
 	{
 		Menu.CancelDrag(); // oublie un drag précédent lâché dans le vide
 		Menu.BeginDrag( Area, Index );
+		Menu.MoveGhost( e.ScreenPosition );
 	}
 
-	protected override void OnDrag( DragEvent e ) =>
+	protected override void OnDrag( DragEvent e )
+	{
 		Menu.UpdateDrag( (e.ScreenPosition.y - e.ScreenGrabPosition.y) / ScaleToScreen );
+		Menu.MoveGhost( e.ScreenPosition );
+	}
 
 	protected override void OnDragEnd( DragEvent e ) => Menu.EndDrag();
 	protected override void OnDragCancel( DragEvent e ) => Menu.CancelDrag();

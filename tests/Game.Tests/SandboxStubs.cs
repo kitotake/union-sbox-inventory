@@ -19,7 +19,7 @@ public static class Rpc
 	public static Connection Caller { get; set; }
 }
 public static class Networking { public static bool IsHost = true; public static bool IsActive = false; }
-public struct SteamId { public long Value; }
+public struct SteamId { public long Value; public static implicit operator long( SteamId id ) => id.Value; }
 public sealed class Connection { public SteamId SteamId; public bool IsHost; }
 public static class RealTime { public static float Now; }
 
@@ -74,7 +74,7 @@ public sealed class ComponentList( GameObject go )
 	public T GetInAncestorsOrSelf<T>() => go.GetComponent<T>();
 	public T GetInDescendantsOrSelf<T>() => go.GetComponent<T>();
 	public T Get<T>( FindMode mode = default ) => go.GetComponent<T>();
-	public IEnumerable<T> GetAll<T>() => go.All.OfType<T>();
+	public IEnumerable<T> GetAll<T>( FindMode mode = default ) => go.All.OfType<T>();
 }
 
 public struct TraceResult { public bool Hit, StartedSolid; public Vector3 EndPosition, Normal; public GameObject GameObject; }
@@ -137,8 +137,8 @@ public sealed class Model { public static Model Load( string path ) => new(); }
 public sealed class Texture { public string ResourcePath; }
 public static class Input
 {
-	public static HashSet<string> Held = new(), Cleared = new();
-	public static class Keyboard { public static bool Pressed( string key ) => false; public static bool Down( string key ) => Held.Contains( key ); }
+	public static HashSet<string> Held = new(), Cleared = new(), Tapped = new();
+	public static class Keyboard { public static bool Pressed( string key ) => Tapped.Contains( key ); public static bool Down( string key ) => Held.Contains( key ); }
 	public static void Clear( string action ) => Cleared.Add( action );
 }
 

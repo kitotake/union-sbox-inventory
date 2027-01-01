@@ -40,6 +40,24 @@ public sealed partial class InventoryComponent
 		return data;
 	}
 
+	/// <summary>Identifiant de sauvegarde dérivé du SteamID : le même joueur retrouve son inventaire.</summary>
+	public static Guid CharacterIdFor( long steamId ) => steamId <= 0 ? Guid.Empty
+		: new Guid( 0x554E494F, 0x4E49, 0x4E56, (byte)(steamId >> 56), (byte)(steamId >> 48), (byte)(steamId >> 40),
+			(byte)(steamId >> 32), (byte)(steamId >> 24), (byte)(steamId >> 16), (byte)(steamId >> 8), (byte)steamId );
+
+	float _nextLoadAttempt = -1000f;
+
+	/// <summary>Hôte : charge (ou crée) la sauvegarde du joueur. Un échec est retenté au plus toutes les 5 s.</summary>
+	public void EnsurePlayerCharacter( long steamId )
+	{
+		if ( !Networking.IsHost || !RequireCharacter || _characterId != Guid.Empty || RealTime.Now < _nextLoadAttempt ) return;
+		var id = CharacterIdFor( steamId );
+		if ( id == Guid.Empty ) return;
+		_nextLoadAttempt = RealTime.Now + 5f;
+		var result = LoadCharacterInventory( id, true );
+		if ( !result.Succeeded ) Log.Error( $"[inventory] Inventaire de {steamId} non chargé ({result.Status}) : {result.Message}" );
+	}
+
 	/// <summary>À appeler par le système de personnages, après création de ce composant sur l'hôte.</summary>
 	public InventorySaveResult LoadCharacterInventory( Guid characterId, bool createIfMissing = false )
 	{
@@ -92,6 +110,7 @@ public sealed partial class InventoryComponent
 		_characterId = Guid.Empty;
 		_lastPurchase = Guid.Empty;
 		_open = null;
+		DrawnHand = -1;
 		_hands = _bag = null;
 		_pack = null;
 		_starterApplied = false;

@@ -13,24 +13,24 @@
 				<div class="panel-header">
 					<label class="heading">Inventaire Joueur</label>
 					<div class="header-tools">
-						<div class=@WeightClass( view ) title=@WeightTooltip( view ) style="background-image: @WeightRing( view );">
-							<div class="weight-hole">
-								<label class="weight-value">@(($"{view.BagWeight / 1000f:0.#}"))</label>
-							</div>
-						</div>
+						<WeightGauge Weight=@view.BagWeight Max=@view.BagMax />
 						<button class="header-button" onclick=@Close>×</button>
 					</div>
 				</div>
 
 				<div class="panel-body">
-					<div class="section-label">Mains & Poches</div>
-					<div class="grid">
+					<div class="section-head"><label class="section-label">Mains</label></div>
+					<div class="grid hands">
 						@for ( int i = 0; i < (LeftHands?.Length ?? 0); i++ )
 						{
 							<ItemSlot Menu=@this Area=@InventoryArea.Hands Index=@i Item=@LeftHands[i]
 								IsSelected=@(SelectedArea == InventoryArea.Hands && SelectedIndex == i)
 								IsActiveHand=@(Inventory.SelectedHand == i) />
 						}
+					</div>
+
+					<div class="section-head"><label class="section-label">Poches</label></div>
+					<div class="grid">
 						@for ( int i = 0; i < (LeftPockets?.Length ?? 0); i++ )
 						{
 							<ItemSlot Menu=@this Area=@InventoryArea.Pocket Index=@i Item=@LeftPockets[i]
@@ -40,7 +40,10 @@
 
 					@if ( view.BackpackEquipped )
 					{
-						
+						<div class="section-head">
+							<label class="section-label">Sac à dos</label>
+							<WeightGauge Weight=@view.BackpackWeight Max=@view.BackpackMax />
+						</div>
 						<div class="grid">
 							@for ( int i = 0; i < (LeftBackpack?.Length ?? 0); i++ )
 							{
@@ -54,18 +57,20 @@
 				@if ( HeldLabel is { } held )
 				{
 					<div class="details">
-						<label class="muted">En main : @held</label>
+						<label class="muted">@($"En main : {held}")</label>
 						<button class="small-button" onclick=@StoreHeld>Mettre dans l'inventaire</button>
 					</div>
 				}
 
-				@if ( Current != null || Moving || !string.IsNullOrEmpty( Notice ) )
-				{
-					<div class="details">
+				<div class="details item-details">
+						@if ( Current == null && !Moving && string.IsNullOrEmpty( Notice ) )
+						{
+							<label class="muted">Sélectionne un objet pour voir ses détails, ou tire-le vers le bas pour le jeter.</label>
+						}
 						@if ( Current is { } item )
 						{
-							<label class="item-name">@item.Label · @item.Quantity x</label>
-							<label class="muted">@item.Category · @item.Weight g / unité · max @item.MaxStack</label>
+							<label class="item-name">@($"{item.Label} · {item.Quantity}x")</label>
+							<label class="muted">@($"{item.Category} · {item.Weight} g / unité · pile de {item.MaxStack} max")</label>
 							@if ( item.BuyPrice != null || item.SellPrice != null )
 							{
 								<label class="muted">@PriceText( item )</label>
@@ -84,16 +89,12 @@
 						{
 							<label class="notice">@Notice</label>
 						}
-					</div>
-				}
+				</div>
 
 				<div class="actions">
-					<button class=@ActionClass( CanUse ) onclick=@UseCurrent>▶ Utiliser</button>
-					<button class=@ActionClass( Current != null ) onclick=@StartMove>↔ Déplacer</button>
-					<button class=@ActionClass( CanSplit ) onclick=@OpenSplit>÷ Séparer</button>
-					<button class=@ActionClass( CanDrop ) onclick=@DropCurrent>↓ Jeter</button>
-					<button class=@ActionClass( CanDrop ) onclick=@DeleteCurrent>@(ConfirmingDelete ? "Confirmer ?" : "× Supprimer")</button>
-					
+					<button class=@ActionClass( CanUse ) onclick=@UseCurrent>Utiliser</button>
+					<button class=@ActionClass( Current != null ) onclick=@StartMove>Déplacer</button>
+					<button class=@ActionClass( CanSplit ) onclick=@OpenSplit>Séparer</button>
 				</div>
 			</div>
 
@@ -103,6 +104,7 @@
 				<div class="panel right-panel">
 					<div class="panel-header">
 						<label class="heading">@RightTitle</label>
+						<WeightGauge Weight=@view.ChestWeight Max=@view.ChestMax />
 					</div>
 
 					<div class="panel-body">
@@ -238,16 +240,15 @@
 			else Open();
 		}
 
-		if ( !IsOpen && HotbarMouseWheel && !HotbarWheelSuppressed && InventoryComponent.HotbarModifier == null && Inventory.IsValid() && Input.MouseWheel.y != 0 )
-		{
-			int step = Input.MouseWheel.y > 0 ? -1 : 1;
-			Inventory.SelectHand( (Inventory.SelectedHand + step + InventoryComponent.HandCount) % InventoryComponent.HandCount );
-		}
+		// Souris visible : la molette fait défiler un autre menu.
+		if ( !IsOpen && !Mouse.Active && HotbarMouseWheel && !HotbarWheelSuppressed && Inventory.IsValid() && Input.MouseWheel.y != 0 )
+			Inventory.ScrollHand( Input.MouseWheel.y > 0 ? -1 : 1 );
 
 		// Ne rend le curseur qu'une fois, pour ne pas écraser le réglage des autres menus.
 		if ( IsOpen ) Mouse.Visibility = MouseVisibility.Visible;
 		else if ( _wasOpen ) Mouse.Visibility = MouseVisibility.Auto;
 		_wasOpen = IsOpen;
+		InventoryComponent.InventoryMenuOpen = IsOpen;
 	}
 
 	public bool HotbarWheelSuppressed { get; set; }
@@ -330,33 +331,12 @@
 	bool CanUse => Current?.Usable == true && SelectedArea != InventoryArea.Chest
 		&& !(Current.EquipsBackpack && Inventory.View.BackpackOwned);
 	bool CanSplit => Current?.CanSplit == true && Current.Quantity > 1;
-	bool CanDrop => Current?.CanDrop == true && SelectedArea != InventoryArea.Chest;
 	static string PriceText( SlotView item ) => string.Join( " · ", new[]
 	{
 		item.BuyPrice is { } buy ? $"achat {buy} $" : null,
 		item.SellPrice is { } sell ? $"vente {sell} $" : null
 	}.Where( x => x != null ) );
-	// Anneau de charge : mains + poches par rapport à leur limite commune.
-	static int WeightPercent( InventoryView view ) =>
-		view.BagMax <= 0 ? 0 : (int)System.Math.Clamp( view.BagWeight * 100 / view.BagMax, 0, 100 );
-
-	static string WeightClass( InventoryView view ) =>
-		view.BagWeight >= view.BagMax ? "weight-ring full" : "weight-ring";
-
-	static string WeightTooltip( InventoryView view ) =>
-		$"{view.BagWeight / 1000f:0.#} / {view.BagMax / 1000f:0.#} kg";
-
-	static string WeightRing( InventoryView view )
-	{
-		int p = WeightPercent( view );
-		var color = p >= 100 ? "#e5484d"
-			: p >= 90 ? "#c65b1a"
-			: p >= 70 ? "#ff8a1f"
-			: "#3fa66b";
-		return $"conic-gradient( {color} 0%, {color} {p}%, #3a3a3e {p}%, #3a3a3e 100% )";
-	}
-
-	string ActionClass( bool enabled ) => enabled ? "action" : "action disabled";
+	string ActionClass( bool enabled ) => enabled && !Busy ? "action" : "action disabled";
 
 	void ClearSelection()
 	{
@@ -403,7 +383,24 @@
 		_dragSnapshot ??= At( area, index );
 	}
 
-	public void CancelDrag() { _dragArea = null; _dragSnapshot = null; _interactionView = null; _dropZoneVisible = false; }
+	public void CancelDrag() { _dragArea = null; _dragSnapshot = null; _interactionView = null; _dropZoneVisible = false; HideGhost(); }
+
+	DragGhost _ghost;
+	public bool Dragging => _ghost.IsValid();
+
+	/// <summary>Montre l'objet tiré sous la souris.</summary>
+	public void MoveGhost( Vector2 screen )
+	{
+		if ( Busy || _dragArea is not { } area || At( area, _dragIndex ) is not { } item ) { HideGhost(); return; }
+		if ( !_ghost.IsValid() ) _ghost = new DragGhost( item ) { Parent = Panel };
+		_ghost.MoveTo( screen );
+	}
+
+	void HideGhost()
+	{
+		_ghost?.Delete( true );
+		_ghost = null;
+	}
 
 	/// <summary>Affiche la zone de jet quand l'objet est tiré vers le bas.</summary>
 	public void UpdateDrag( float distanceDown ) =>
@@ -411,7 +408,7 @@
 			&& At( area, _dragIndex )?.CanDrop == true;
 
 	// Ne pas annuler le drag ici : l'événement de dépôt arrive après la fin du drag.
-	public void EndDrag() => _dropZoneVisible = false;
+	public void EndDrag() { _dropZoneVisible = false; HideGhost(); }
 
 	public void DropFromZone()
 	{
@@ -505,26 +502,6 @@
 	}
 	void CancelMove() { Moving = false; _interactionView = null; }
 
-	void DropCurrent()
-	{
-		if ( !CanDrop || Busy || Current != _selectedSnapshot ) return;
-		_pendingRequest = Inventory.Drop( SelectedArea.Value, SelectedIndex, Current.Id, Current.Revision );
-		_pendingSince = RealTime.Now;
-	}
-
-	// Suppression en deux clics sur la même case.
-	SlotView _deleteArmed;
-	bool ConfirmingDelete => _deleteArmed != null && _deleteArmed == Current;
-
-	void DeleteCurrent()
-	{
-		if ( !CanDrop || Busy || Current != _selectedSnapshot ) return;
-		if ( !ConfirmingDelete ) { _deleteArmed = Current; return; }
-		_deleteArmed = null;
-		_pendingRequest = Inventory.Delete( SelectedIndex, Current.Id, SelectedArea.Value, Current.Revision );
-		_pendingSince = RealTime.Now;
-	}
-
 	public void Open() => IsOpen = true;
 	public void Close()
 	{
@@ -552,7 +529,6 @@
 		hash.Add( HotbarShown );
 		hash.Add( HasRightInventory );
 		hash.Add( _dropZoneVisible );
-		hash.Add( _deleteArmed );
 		return hash.ToHashCode();
 	}
 }

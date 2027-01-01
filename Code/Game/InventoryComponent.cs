@@ -175,12 +175,23 @@ public sealed partial class InventoryComponent : Component
 
 	/// <summary>Règle du mode de jeu : true interdit au joueur toute manipulation (mort, entravé).</summary>
 	public static Func<InventoryComponent, bool> InteractionBlocked { get; set; }
-	/// <summary>Touche à maintenir avec les chiffres quand le mode de jeu utilise déjà ceux-ci, sinon null.</summary>
-	public static string HotbarModifier { get; set; }
+	/// <summary>Le mode de jeu utilise aussi les chiffres : l'inventaire les prend, sauf avec <see cref="GameKeyModifier"/>.</summary>
+	public static bool SharedDigitKeys { get; set; }
+	/// <summary>Règle du mode de jeu : true quand il verrouille l'équipement (table de jeu, objet saisi...). Il garde alors chiffres et molette.</summary>
+	public static Func<InventoryComponent, bool> KeysReserved { get; set; }
+	/// <summary>Maintenue avec un chiffre, cette touche laisse l'action au mode de jeu.</summary>
+	public const string GameKeyModifier = "alt";
 	/// <summary>Nom de l'équipement du mode de jeu tenu en main et rangeable, sinon null.</summary>
 	public static Func<InventoryComponent, string> HeldEquipmentLabel { get; set; }
 	/// <summary>Demande à l'hôte de ranger cet équipement.</summary>
 	public static Action<InventoryComponent> StoreHeldRequest { get; set; }
+
+	/// <summary>Demande à l'hôte de sortir (ou ranger) l'arme d'une case, sur appui d'un chiffre.</summary>
+	public static Action<InventoryComponent, int> EquipHandRequest { get; set; }
+	/// <summary>Inventaire affiché : les chiffres ne font que sélectionner.</summary>
+	public static bool InventoryMenuOpen { get; set; }
+	/// <summary>Case dont l'arme est actuellement sortie, sinon -1.</summary>
+	[Sync( SyncFlags.FromHost )] public int DrawnHand { get; private set; } = -1;
 
 	bool Blocked => InteractionBlocked?.Invoke( this ) == true;
 
@@ -306,6 +317,7 @@ public sealed partial class InventoryComponent : Component
 	void CompleteAction( int requestId, InventoryAction action, TransferOutcome result )
 	{
 		if ( requestId == 0 ) return;
+		Log.Info( $"[inventory] {Network.Owner?.SteamId.ToString() ?? "local"} {action} #{requestId} = {result.Result} ({result.Moved}/{result.Requested})" );
 		if ( Network.Owner == null ) SetFeedback( requestId, action, result.Result, result.Requested, result.Moved );
 		else ReceiveAction( requestId, action, result.Result, result.Requested, result.Moved );
 	}
@@ -447,16 +459,22 @@ public sealed partial class InventoryComponent : Component
 	/// Hôte : range un objet qu'un fournisseur retire de son propre système (arme en main...).
 	/// <paramref name="remove"/> n'est appelé qu'une fois l'ajout sauvegardé ; s'il échoue, l'ajout est annulé.
 	/// </summary>
-	public TransferResult Deposit( string itemId, string data, Action remove )
+	public TransferResult Deposit( string itemId, string data, Action remove, int preferredHand = -1 )
 	{
 		if ( !Networking.IsHost || !IsReady || remove == null || UnionItems.Find( itemId ) is not { } type )
 			return TransferResult.Unavailable;
-		var failure = TransferService.FindDestination( type, 1, data, out var destination,
-			Bag, Pack.Equipped ? Pack.Content : null, Hands );
+		// Une arme sortie par sa touche revient de préférence dans sa case.
+		bool toSlot = preferredHand >= 0 && preferredHand < HandCount && Hands.Slots[preferredHand] == null
+			&& Hands.CheckAdd( type, 1, data ) == TransferResult.Ok;
+		var failure = TransferResult.Ok;
+		var destination = toSlot ? Hands : null;
+		if ( !toSlot )
+			failure = TransferService.FindDestination( type, 1, data, out destination,
+				Bag, Pack.Equipped ? Pack.Content : null, Hands );
 		if ( destination == null ) return failure;
 		int activeRevision = Hands.Revision( SelectedHand );
 		var undo = destination.Snapshot();
-		if ( !destination.Add( type, 1, data ) ) return failure;
+		if ( toSlot ? !destination.AddAt( preferredHand, type, 1, data ) : !destination.Add( type, 1, data ) ) return failure;
 		if ( !Commit( undo ) ) { Push(); return TransferResult.Unavailable; }
 		try { remove(); }
 		catch ( Exception e )

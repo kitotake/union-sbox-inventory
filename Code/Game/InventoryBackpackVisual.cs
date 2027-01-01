@@ -26,20 +26,58 @@ public sealed partial class InventoryComponent
 	{
 		UpdateBackpackVisual();
 		if ( IsProxy ) return;
-		if ( !string.IsNullOrEmpty( HotbarModifier ) && !Input.Keyboard.Down( HotbarModifier ) ) return;
-		for ( int i = 0; i < HandCount; i++ )
+		ReadHotbarKeys();
+		ApplyScrolledHand();
+	}
+
+	/// <summary>Un champ de saisie (chat, recherche, panel) a le clavier. Les boutons ne comptent pas.</summary>
+	internal static bool TextInputFocused => Sandbox.UI.InputFocus.Current is Sandbox.UI.TextEntry;
+
+	void ReadHotbarKeys()
+	{
+		// Sans vue reçue, le contenu des cases est inconnu : aucune action.
+		if ( TextInputFocused || View?.Hands is not { } hands ) return;
+		if ( SharedDigitKeys && Input.Keyboard.Down( GameKeyModifier ) ) return;
+		if ( KeysReserved?.Invoke( this ) == true ) return;
+		for ( int i = 0; i < HandCount && i < hands.Length; i++ )
 		{
-			if ( Input.Keyboard.Pressed( (i + 1).ToString() ) )
-			{
-				SelectHand( i );
-				break;
-			}
+			if ( !Input.Keyboard.Pressed( (i + 1).ToString() ) ) continue;
+			_handScrolled = false;
+			SelectHand( i );
+			// Case vide : l'arme sortie est rangée, comme en passant à une autre case.
+			if ( !InventoryMenuOpen && (hands[i] != null || DrawnHand >= 0) ) EquipHandRequest?.Invoke( this, i );
+			break;
 		}
+	}
+
+	const float ScrollSettleSeconds = 0.2f;
+	bool _handScrolled;
+
+	/// <summary>Molette : la barre bouge aussitôt ; l'hôte n'est prévenu qu'une fois la molette arrêtée.</summary>
+	public void ScrollHand( int step )
+	{
+		if ( IsProxy || Blocked || KeysReserved?.Invoke( this ) == true ) return;
+		SelectedHand = (SelectedHand + step + HandCount) % HandCount;
+		_awaitingHandSelection = true;
+		_handScrolled = true;
+		LastHandSelectionTime = RealTime.Now;
+		Version++;
+	}
+
+	void ApplyScrolledHand()
+	{
+		if ( !_handScrolled || RealTime.Now - LastHandSelectionTime < ScrollSettleSeconds ) return;
+		_handScrolled = false;
+		int index = SelectedHand;
+		SelectHand( index );
+		// Revenir sur la case de l'arme sortie ne doit pas la ranger.
+		if ( InventoryMenuOpen || index == DrawnHand || View?.Hands is not { } hands ) return;
+		if ( hands[index] != null || DrawnHand >= 0 ) EquipHandRequest?.Invoke( this, index );
 	}
 
 	public void SelectHand( int index )
 	{
-		if ( index < 0 || index >= HandCount || IsProxy ) return;
+		if ( index < 0 || index >= HandCount || IsProxy || Blocked ) return;
 		SelectedHand = index;
 		_awaitingHandSelection = true;
 		LastHandSelectionTime = RealTime.Now;
@@ -57,11 +95,28 @@ public sealed partial class InventoryComponent
 	void ApplyHandSelection( int index )
 	{
 		if ( index < 0 || index >= HandCount || !IsReady ) return;
+		// Refusé (mort, entravé) : le client reçoit l'état réel.
+		if ( Blocked )
+		{
+			if ( Network.Owner != null ) RestoreHand( SelectedHand );
+			Push();
+			return;
+		}
 		SelectedHand = index;
 		_awaitingHandSelection = false;
 		HandSelected?.Invoke( this, index );
 		SaveCharacterChange();
 		Push();
+	}
+
+	// Demande refusée : le propriétaire abandonne sa sélection anticipée sans attendre.
+	[Rpc.Owner]
+	void RestoreHand( int index )
+	{
+		if ( Rpc.Caller != null && !Rpc.Caller.IsHost ) return;
+		_awaitingHandSelection = false;
+		ApplyHandView( index );
+		Version++;
 	}
 
 	void NotifyHandIfChanged( int previousRevision )

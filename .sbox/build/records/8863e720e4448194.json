@@ -1,20 +1,20 @@
 {
   "Source": "addons/union/union-inventory/union-inventory.dxaddon",
-  "Job": "7b3ec3a320c24a55b46b50110b3a4931",
+  "Job": "cf09d0058e2d41a1b77a980cc3e5ed06",
   "Outputs": {
     "addons/union/union-inventory/union-inventory.dxaddon_c": {
-      "Size": 862,
-      "Time": 639342168380000000,
-      "Hash": "713a03b22db66cc6"
+      "Size": 1011,
+      "Time": 639343610070634423,
+      "Hash": "ee8a523f4389c6d2"
     }
   },
   "Inputs": [
     {
       "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/addons/union/union-inventory/union-inventory.dxaddon",
       "Exists": true,
-      "Checksum": 1803565443,
-      "Size": 395,
-      "Time": 639342168380000000
+      "Checksum": 3102317623,
+      "Size": 556,
+      "Time": 639343609000000000
     },
     {
       "Path": "d:/new/gameplay/sbox/union-rp/resources/union-sbox-inventory/assets/addons/union/union-inventory/union-inventory.dxaddon_d",
@@ -35,5 +35,5 @@
   "Arguments": {},
   "Prerequisites": [],
   "ChangedWhileCompiling": false,
-  "Seconds": 0.05
+  "Seconds": 0.17
 }

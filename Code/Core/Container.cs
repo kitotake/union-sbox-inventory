@@ -117,6 +117,16 @@ public sealed class Container
 		return room < quantity ? TransferResult.StackFull : TransferResult.Ok;
 	}
 
+	/// <summary>Place une pile dans une case vide précise, ou rien.</summary>
+	public bool AddAt( int slot, ItemType type, int quantity, string data = null )
+	{
+		if ( slot < 0 || slot >= Slots.Length || Slots[slot] != null || quantity > type?.MaxStack
+			|| CheckAdd( type, quantity, data ) != TransferResult.Ok ) return false;
+		Slots[slot] = new ItemStack { Type = type, Quantity = quantity, Data = data };
+		Touch( slot );
+		return true;
+	}
+
 	/// <summary>Ajoute toute la quantité, ou rien.</summary>
 	public bool Add( ItemType type, int quantity, string data = null )
 	{

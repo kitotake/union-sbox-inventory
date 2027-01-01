@@ -1,0 +1,7 @@
+.sbox/
+*_c
+*_d
+bin/
+obj/
+*.slnx
+*.csproj.user

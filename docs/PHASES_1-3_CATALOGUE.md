@@ -48,3 +48,8 @@ Core 80, Game 64, Inventory.Functional 24, DxrpItems 77 : tous passent.
 2. Copier l'exemple d'overrides dans `Data/union-inventory/` (retirer la ligne d'exemple), puis `union_scan`.
 3. Se donner une arme, ouvrir avec I, cliquer « Mettre dans l'inventaire », puis la réutiliser ; vérifier les munitions.
 4. Recommencer avec un second client non hôte.
+
+## Commande /giveitem
+`/giveitem <joueur|me|SteamID> <objet> <quantité>`, dans la discussion, avec la permission DXRP `CommandGiveEquipment`.
+L'objet va dans les poches Union (6 cases), en tout ou rien. `union_give` reste disponible pour l'hôte.
+Non essayée en jeu.

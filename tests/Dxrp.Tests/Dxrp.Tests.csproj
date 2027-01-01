@@ -13,5 +13,6 @@
     <Compile Include="../../Code/Game/*.cs" LinkBase="Game" />
     <Compile Include="../../Assets/scripts/*.csx" LinkBase="Scripts" />
     <Compile Include="../Game.Tests/SandboxStubs.cs" />
+    <Compile Include="../Game.Tests/UiStubs.cs" Link="UiStubs.cs" />
   </ItemGroup>
 </Project>

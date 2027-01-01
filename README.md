@@ -6,20 +6,20 @@ L’interface native utilise C#, Razor et SCSS. Les anciens dossiers `lua/` et `
 
 Ouvrir `union_sbox_inventory.sbproj` dans s&box et lancer `scenes/minimal.scene`. L’inventaire de démonstration s’ouvre au démarrage. La touche `I` (propriété `OpenKey`) l’ouvre et le ferme.
 
-- Les cases 1 à 9 sont les mains. Les touches 1 à 9 changent la sélection rapide.
+- Les cases 1 à 9 sont les mains. Les touches 1 à 9 changent la sélection rapide, case vide comprise.
 - La hotbar affiche ces mêmes 9 cases en bas de l’écran. La case active s’agrandit et affiche le nom de l’objet.
 - La hotbar reste visible lorsque l’inventaire est ouvert. En jeu, elle apparaît après une sélection puis disparaît après 2,5 secondes. La molette change la sélection lorsque l’inventaire est fermé.
 - `HotbarSeconds` et `HotbarMouseWheel` règlent la durée et la molette sur `InventoryPanel`. Les cases peuvent être déplacées vers ou depuis la hotbar lorsque l’inventaire est ouvert.
 - Les 6 cases suivantes sont le stockage normal. Les 15 places de base restent distinctes dans la logique.
 - Un backpack équipé ajoute 6 places dans une section séparée. Vider le sac avant de le retirer.
-- Cliquer pour sélectionner, double-cliquer pour utiliser un objet utilisable, ou glisser vers une case. Les actions en bas permettent aussi de déplacer, séparer une quantité et jeter.
+- Cliquer pour sélectionner, double-cliquer pour utiliser un objet utilisable, ou glisser vers une case. Les actions en bas permettent aussi de déplacer et séparer une quantité ; pour jeter, tirer l’objet vers le bas.
 - Les quantités sont toujours affichées. L’équipement du sac se fait par un objet prévu à cet effet ou via l’API du joueur.
 
 Les captures de la scène de test se trouvent dans `docs/inventory-preview.png` et `docs/hotbar-preview.png`.
 
 ## Objets DXRP
 
-Équipements et entités du mode de jeu sont intégrés au catalogue. Poids à saisir, commandes, règles de mort et d'arrestation, API pour les addons : voir `docs/API_ITEMS.md`. Sous DXRP, la barre se sélectionne avec Alt + 1 à 9.
+Équipements et entités du mode de jeu sont intégrés au catalogue. Poids à saisir, commandes, règles de mort et d'arrestation, API pour les addons : voir `docs/API_ITEMS.md`. Sous DXRP, la barre se sélectionne avec 1 à 9 ou la molette ; les mains, Build et le Tool Gun se prennent avec la roue d'outils (X, addon union-sbox-RTM). Sans la roue, Alt + chiffre laisse l’action à DXRP.
 
 ## Configuration
 

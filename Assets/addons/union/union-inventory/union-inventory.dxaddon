@@ -6,7 +6,9 @@
   "GlobalConfigType": "",
   "GlobalBaseConfig": "{}",
   "Contents": [],
-  "Permissions": [],
+  "Permissions": [
+    { "Identifier": "admin", "Name": "Administrer l'inventaire", "Description": "Ouvrir le panel F7 et modifier les objets.", "Category": "Union Inventory" }
+  ],
   "Suggestions": {
     "Jobs": [],
     "Content": [],

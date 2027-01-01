@@ -1,0 +1,53 @@
+ItemAdminPanel {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	color: #f3f1ed;
+	.admin-backdrop { position: absolute; inset: 0; justify-content: center; align-items: center; background-color: #0009; pointer-events: all; }
+	.admin-window { width: 88%; height: 82%; max-width: 1500px; flex-direction: column; padding: 22px; gap: 16px; background-color: #111315; border: 1px solid #3a3d40; border-top: 3px solid #ff7900; border-radius: 12px; box-shadow: 0 12px 40px #000b; }
+	.admin-header { flex-direction: row; align-items: center; justify-content: space-between; }
+	.admin-eyebrow { color: #ff922e; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+	.admin-title { font-size: 27px; font-weight: 700; }
+	.admin-actions { flex-direction: row; align-items: center; gap: 8px; }
+	.admin-button { padding: 9px 13px; background-color: #292d31; border: 1px solid #45494e; border-radius: 5px; font-size: 12px; }
+	.admin-button.primary { background-color: #c65b12; border-color: #ed812f; color: white; font-weight: 700; }
+	.admin-close { width: 34px; height: 34px; background-color: #292d31; border-radius: 5px; font-size: 22px; }
+	.admin-stats { flex-direction: row; gap: 9px; }
+	.admin-stat { flex-grow: 1; padding: 11px 13px; flex-direction: column; gap: 4px; background-color: #1b1e21; border: 1px solid #303438; border-radius: 6px; }
+	.admin-stat label { color: #9da3a8; font-size: 11px; }
+	.admin-stat strong { color: #f5f5f5; font-size: 23px; }
+	.admin-content { flex-grow: 1; min-height: 0; flex-direction: row; gap: 14px; }
+	.admin-catalog { flex-grow: 1; width: 68%; min-width: 0; flex-direction: column; background-color: #171a1d; border: 1px solid #303438; border-radius: 7px; overflow: hidden; }
+	.admin-toolbar { padding: 12px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+	.admin-section-title { font-size: 16px; font-weight: 700; }
+	.admin-search, .admin-input { padding: 8px 10px; background-color: #101214; border: 1px solid #41464b; border-radius: 4px; color: #f3f1ed; }
+	.admin-search { width: 42%; }
+	.admin-filters { flex-direction: row; gap: 6px; padding: 0 12px 9px; }
+	.filter { padding: 5px 9px; color: #aeb4b9; background-color: #24282b; border-radius: 4px; font-size: 10px; }
+	.filter.is-on { color: #fff; background-color: #784018; border: 1px solid #c66b2b; }
+	.admin-table-head { flex-direction: row; padding: 8px 12px; background-color: #222629; color: #aeb4b9; font-size: 9px; font-weight: 700; }
+	.admin-table-head label:nth-child(1), .admin-row .item-name { width: 25%; }
+	.admin-table-head label:nth-child(2), .admin-row .item-id { width: 43%; }
+	.admin-table-head label:nth-child(3), .admin-row .item-source { width: 12%; }
+	.admin-table-head label:nth-child(4), .admin-row .item-state { width: 20%; }
+	.admin-table-body { flex-direction: column; overflow: scroll; }
+	.admin-row { flex-direction: row; padding: 9px 12px; border-bottom: 1px solid #292d31; text-align: left; }
+	.admin-row.selected { background-color: #3a281b; border-left: 3px solid #ff7900; }
+	.admin-row label { font-size: 11px; overflow: hidden; }
+	.item-id { color: #9ca4aa; }
+	.item-source { color: #ffad69; }
+	.item-state { color: #83c99a; }
+	.admin-editor { width: 32%; min-width: 270px; padding: 15px; flex-direction: column; gap: 9px; background-color: #171a1d; border: 1px solid #303438; border-radius: 7px; }
+	.field-caption { margin-top: 5px; color: #92999f; font-size: 9px; font-weight: 700; }
+	.readonly-id { padding: 8px; color: #c6cbd0; background-color: #101214; border-radius: 4px; font-size: 10px; }
+	.admin-check-row { flex-direction: row; align-items: center; justify-content: space-between; padding: 5px 0; font-size: 12px; }
+	.save-button { margin-top: 8px; }
+	.reset-button { background-color: #25282b; }
+	.busy { opacity: 0.45; }
+	.admin-empty { margin-top: 12px; color: #92999f; font-size: 12px; }
+	.admin-notice { color: #ffb36e; font-size: 11px; }
+	.admin-help { margin-top: auto; color: #7f878d; font-size: 10px; }
+	.admin-footer { flex-direction: row; justify-content: space-between; color: #7f878d; font-size: 10px; }
+}

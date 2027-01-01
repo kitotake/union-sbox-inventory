@@ -30,7 +30,9 @@ public static class ItemCatalog
 			var problems = Problems( item );
 			if ( problems.Count > 0 )
 			{
-				report( $"Objet {item.Id} invalide, à compléter : {string.Join( ", ", problems )}." );
+				// Un poids manquant seul est un réglage à faire, compté par le rapport : pas une erreur par objet.
+				if ( problems.Count > 1 || item.Weight >= 0 )
+					report( $"Objet {item.Id} invalide, à compléter : {string.Join( ", ", problems )}." );
 				catalog.Remove( entry.Key );
 			}
 		}

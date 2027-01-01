@@ -36,7 +36,7 @@ L'inventaire de compte DXRP (vêtements, accessoires, skins...) reste géré par
 | `union_give <id> [quantité]` | hôte | Donne un objet du catalogue |
 | `union_items_report` | hôte | Diagnostic et fichier de compléments |
 
-Sous DXRP, la barre Union se sélectionne avec **Alt + 1 à 9** et sa molette est désactivée : DXRP utilise déjà ces touches.
+Sous DXRP, la barre Union se sélectionne avec **1 à 9** ou la **molette**, et DXRP ne change plus d'équipement avec elles. **Alt + chiffre** laisse l’action à DXRP (sauf si l'addon union-sbox-RTM bloque ces touches). Une case vide se sélectionne et range l'arme sortie. Quand DXRP verrouille l'équipement (objet saisi, table de jeu), il garde ces touches. Elles sont ignorées pendant la saisie de texte.
 
 ## Règles DXRP appliquées aux objets `dxrp:` rangés
 
@@ -76,3 +76,13 @@ InventoryComponent.ReloadCatalog( Game.ActiveScene ); // après un changement de
 - `ItemStack.Data` conserve l'état propre à un exemplaire : il suit le coffre, le sol et la sauvegarde.
 
 **Limite de distribution :** un addon DXRP publié ne peut pas encore référencer l'assembly Union. Cette API n'est utilisable que dans le même projet.
+
+## Sauvegarde et armes
+
+L'inventaire est sauvegardé par SteamID dans `Data/union-inventory/characters/`. Un coffre doit avoir un `PersistenceKey` (GUID) pour rester accessible.
+
+Inventaire fermé, la touche d'une case contenant une arme la met en main ; la même touche la range. Une arme **en main** appartient à DXRP : elle n'est pas dans la sauvegarde Union.
+
+### Variantes d'entités DXRP
+
+Plusieurs entités du mode de jeu peuvent partager un même contenu d'addon (imprimantes bronze, argent, or et diamant ; contenants eau, chanvre et terre). Chacune utilise alors comme identifiant l'`Id` de son propre contenu de mode de jeu : `dxrp:entity/<GameModeAddonContentId>`. Les autres entités gardent `dxrp:entity/<AddonContentId>`.

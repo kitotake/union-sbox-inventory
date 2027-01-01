@@ -17,6 +17,7 @@ namespace Sandbox
 
 namespace Dxura.RP.Shared
 {
+	public enum Permission { CommandGiveEquipment }
 	public enum GameModeMarketItemType { Entity, Equipment }
 	public class GameModeAddonContentDto
 	{
@@ -99,7 +100,7 @@ namespace Dxura.RP.Game
 		public Dictionary<long, float> Prisoners { get; } = new();
 	}
 	public class BaseEntity : Component { public long Owner { get; set; } }
-	public static class GameUtils { public static Vector3 GetSpawnPosition( Ray ray ) => new( 30, 0, 0 ); }
+	public static class GameUtils { public static List<Player> Players = new(); public static Vector3 GetSpawnPosition( Ray ray ) => new( 30, 0, 0 ); }
 	public static class GameModeEntities
 	{
 		public static GameModeEntityDto FindById( Guid? contentId ) => Config.Current.GameMode.Entities.FirstOrDefault( x => x.GameModeAddonContentId == contentId );
@@ -160,11 +161,16 @@ namespace Dxura.RP.Game
 		public bool ThrowAfterRemove { get; set; }
 		public bool ThrowAfterGive { get; set; }
 		public long SteamId { get; set; } = 7;
+		public string DisplayName { get; set; } = "Admin";
+		public string SteamName { get; set; } = "admin";
 		public Connection Connection => Network.Owner;
 		public Ray AimRay => default;
 		public Vector3? DeathExitPositionHost { get; set; }
 		public List<Equipment> Equipment { get; } = new();
 		public Equipment CurrentEquipment { get; set; }
+		public bool CantSwitch { get; set; }
+		public bool IsSeatHandsOnly { get; set; }
+		public void Switch( Equipment e ) { if ( !CantSwitch && Equipment.Contains( e ) ) CurrentEquipment = e; }
 		public bool HasEquipment( GameModeEquipmentDto r ) => Equipment.Any( x => x.EquipmentId == r.GameModeAddonContentId );
 		public PickupResult CanTake( GameModeEquipmentDto r ) => HasEquipment( r ) ? PickupResult.Refill : PickupResult.Pickup;
 		public Equipment GiveHost( GameModeEquipmentDto r, bool makeActive = true, bool canDrop = true )
@@ -187,5 +193,35 @@ namespace Dxura.RP.Game
 			if ( CurrentEquipment == e ) CurrentEquipment = null;
 			if ( ThrowAfterRemove ) throw new InvalidOperationException( "panne" );
 		}
+	}
+}
+
+namespace Dxura.RP.Game
+{
+	using Dxura.RP.Shared;
+	public class CommandForm { public CommandForm( string syntax ) { } }
+	public interface ICommand
+	{
+		string Command { get; }
+		string Help { get; }
+		CommandForm[] Usage => null;
+		Permission[] RequiredPermissions => null;
+		bool ExecuteHost( Player caller, string[] args, string raw );
+	}
+	public static class RankSystem
+	{
+		public static HashSet<long> Admins = new();
+		public static bool Targetable = true;
+		public static bool HasPermission( long steamId, Permission permission ) => Admins.Contains( steamId );
+		public static HashSet<(long, string)> Grants = new();
+		public static bool HasPermission( long steamId, string permission ) => Grants.Contains( (steamId, permission) );
+		public static bool CanTarget( long caller, long target ) => Targetable;
+	}
+	public static class Chat { public static string Last; }
+	public static class ChatExtensions
+	{
+		public static void ChatError( this Player player, string message ) => Chat.Last = message;
+		public static void ChatSuccess( this Player player, string message ) => Chat.Last = message;
+		public static void ChatInfo( this Player player, string message ) { }
 	}
 }

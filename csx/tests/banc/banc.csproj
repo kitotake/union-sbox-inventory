@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SBOX_ENGINE : dépôt sbox-public dont engine/Sandbox.Engine est compilé. DXRP_DLL : package.dxura.rp.dll. Voir ../README.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework>
+    <!-- Nom exigé par InternalsVisibleTo du moteur. -->
+    <AssemblyName>Sandbox.Test.Engine</AssemblyName>
+    <LangVersion>preview</LangVersion><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <WarningLevel>0</WarningLevel><NoWarn>CS0436;CS1701;CS1702;CS8632;MSB3277</NoWarn><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Managed>$(SBOX_ENGINE)/game/bin/managed</Managed>
+    <Aides>$(SBOX_ENGINE)/engine/Tests/Sandbox.Test.Integration/Scene/Helpers</Aides>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Vraie compression LZ4, à la place de celle du moteur natif. -->
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <Reference Include="$(Managed)/Sandbox.*.dll;$(Managed)/Breen.dll;$(Managed)/Facepunch.ActionGraphs.dll;$(Managed)/Microsoft.AspNetCore.Components.dll" />
+    <Compile Include="$(Aides)/ClientAndHost.cs;$(Aides)/TestConnection.cs" />
+  </ItemGroup>
+</Project>

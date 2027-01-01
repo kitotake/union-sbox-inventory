@@ -1,0 +1,200 @@
+@using System
+@using System.Linq
+@using Sandbox
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits PanelComponent
+
+<root>
+	@if ( IsOpen && View?.Allowed == true )
+	{
+		<div class="admin-backdrop">
+			<div class="admin-window">
+				<div class="admin-header">
+					<div>
+						<label class="admin-eyebrow">UNION INVENTORY / ADMINISTRATION</label>
+					<label class="admin-title">Gestion des objets</label>
+				</div>
+				<div class="admin-actions">
+					<button class="admin-button" onclick=@Refresh>Actualiser</button>
+					<button class=@ButtonClass("primary") onclick=@RunScan>Scanner les objets</button>
+					<button class="admin-close" onclick=@Close>×</button>
+				</div>
+			</div>
+
+			<div class="admin-stats">
+				<div class="admin-stat"><label>Détectés</label><strong>@View.Total</strong></div>
+				<div class="admin-stat"><label>Enregistrés</label><strong>@View.Registered</strong></div>
+				<div class="admin-stat"><label>Incompatibles</label><strong>@View.Incompatible</strong></div>
+				<div class="admin-stat"><label>Sans poids</label><strong>@View.WithoutWeight</strong></div>
+				<div class="admin-stat"><label>Doublons</label><strong>@View.Duplicates</strong></div>
+				<div class="admin-stat"><label>Erreurs</label><strong>@View.Errors</strong></div>
+			</div>
+
+			<div class="admin-content">
+				<div class="admin-catalog">
+					<div class="admin-toolbar">
+						<label class="admin-section-title">Catalogue des objets</label>
+						<TextEntry class="admin-search" Placeholder="Rechercher nom ou identifiant…" Value:bind=@Search />
+					</div>
+					<div class="admin-filters">
+						<button class=@FilterClass("all") onclick=@(() => SetSourceFilter("all"))>Toutes les sources</button>
+						<button class=@FilterClass("union") onclick=@(() => SetSourceFilter("union"))>Union</button>
+						<button class=@FilterClass("sbox") onclick=@(() => SetSourceFilter("sbox"))>s&box</button>
+						<button class=@FilterClass("dxrp") onclick=@(() => SetSourceFilter("dxrp"))>DXRP</button>
+						<button class=@FilterClass("addon") onclick=@(() => SetSourceFilter("addon"))>Addons</button>
+					</div>
+					<div class="admin-table-head"><label>OBJET</label><label>IDENTIFIANT TECHNIQUE</label><label>SOURCE</label><label>ÉTAT</label></div>
+					<div class="admin-table-body">
+						@foreach ( var item in FilteredEntries )
+						{
+							<button class=@RowClass(item) onclick=@(() => Select(item))>
+								<label class="item-name">@item.Label</label>
+								<label class="item-id">@item.Id</label>
+								<label class="item-source">@item.Source</label>
+								<label class="item-state">@(item.Registered ? "Compatible" : "À vérifier")</label>
+							</button>
+						}
+					</div>
+				</div>
+
+				<div class="admin-editor">
+					<label class="admin-section-title">Configuration de l'objet</label>
+					@if ( Selected == null )
+					{
+						<label class="admin-empty">Sélectionne un objet dans le catalogue.</label>
+					}
+					else
+					{
+						<label class="field-caption">IDENTIFIANT TECHNIQUE — NON MODIFIABLE</label>
+						<label class="readonly-id">@Selected.Id</label>
+						<label class="field-caption">NOM AFFICHÉ</label>
+						<TextEntry class="admin-input" Value:bind=@DisplayName />
+						<label class="field-caption">POIDS (GRAMMES)</label>
+						<TextEntry class="admin-input" Value:bind=@WeightText />
+						<label class="field-caption">AUTORISATIONS</label>
+						<div class="admin-check-row">
+							<label>Autoriser le dépôt</label><button class=@FilterClass(CanDrop) onclick=@(() => CanDrop = !CanDrop)>@(CanDrop ? "Oui" : "Non")</button>
+						</div>
+						<div class="admin-check-row">
+							<label>Autoriser le stockage</label><button class=@FilterClass(CanStore) onclick=@(() => CanStore = !CanStore)>@(CanStore ? "Oui" : "Non")</button>
+						</div>
+						<button class=@ButtonClass("primary save-button") onclick=@SaveSelected>@(Busy ? "En attente du serveur…" : "Enregistrer les modifications")</button>
+						<button class=@ButtonClass("reset-button") onclick=@ResetSelected>@(_resetArmed ? "Confirmer la réinitialisation ?" : "Réinitialiser la configuration")</button>
+					}
+					@if ( !string.IsNullOrEmpty( Notice ) ) { <label class="admin-notice">@Notice</label> }
+					<div class="admin-help">Les modifications utilisent item-overrides.json et ne changent jamais l'identifiant source. Les propriétés non prises en charge ne sont pas exposées ici.</div>
+				</div>
+			</div>
+			<div class="admin-footer"><label>F7 · Ouvrir / fermer le panel</label><label>Les droits et les valeurs sont validés côté hôte.</label></div>
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	bool IsOpen;
+	string Search = "";
+	string SourceFilter = "all";
+	string DisplayName = "";
+	string WeightText = "0";
+	bool CanDrop = true;
+	bool CanStore = true;
+	string Notice;
+	AdminItem Selected;
+	InventoryComponent Inventory;
+	int _seenVersion;
+
+	AdminView View => Inventory.IsValid() ? Inventory.Admin : null;
+
+	System.Collections.Generic.IEnumerable<AdminItem> FilteredEntries => (View?.Items ?? Array.Empty<AdminItem>())
+		.Where( x => SourceFilter == "all" || (SourceFilter == "addon" ? x.Source != "union" && x.Source != "sbox" && x.Source != "dxrp" : x.Source == SourceFilter) )
+		.Where( x => string.IsNullOrWhiteSpace( Search ) ||
+			x.Label.Contains( Search, StringComparison.OrdinalIgnoreCase ) ||
+			x.Id.Contains( Search, StringComparison.OrdinalIgnoreCase ) )
+		.OrderBy( x => x.Label, StringComparer.OrdinalIgnoreCase );
+
+	protected override void OnUpdate()
+	{
+		if ( !Inventory.IsValid() )
+			Inventory = Scene.GetAllComponents<InventoryComponent>().FirstOrDefault( x => !x.IsProxy );
+		if ( !Inventory.IsValid() ) return;
+
+		if ( Input.Keyboard.Pressed( "F7" ) )
+		{
+			if ( IsOpen ) Close();
+			else { IsOpen = true; Notice = null; Refresh(); }
+		}
+
+		// Réponse de l'hôte : elle arrive plus tard sur un serveur distant.
+		if ( _seenVersion != Inventory.AdminVersion )
+		{
+			_seenVersion = Inventory.AdminVersion;
+			Busy = false;
+			if ( View?.Allowed != true )
+			{
+				if ( IsOpen ) Log.Warning( $"[inventory] {View?.Notice}" );
+				IsOpen = false;
+				return;
+			}
+			Notice = View.Notice;
+			if ( Selected != null && View.Items.FirstOrDefault( x => x.Id == Selected.Id ) is { } updated ) Fill( updated );
+		}
+		if ( Busy && RealTime.Now - _busySince > 8f )
+		{
+			Busy = false;
+			Notice = "Aucune réponse du serveur. Actualise avant de réessayer.";
+		}
+		if ( _resetArmed && RealTime.Now >= _resetUntil ) _resetArmed = false;
+		if ( IsOpen && View?.Allowed == true ) Mouse.Visibility = MouseVisibility.Visible;
+	}
+
+	protected override int BuildHash() => HashCode.Combine( IsOpen, _seenVersion, Search, SourceFilter, Selected?.Id, Notice, HashCode.Combine( CanDrop, CanStore, Busy, _resetArmed ) );
+
+	// Une demande à la fois : le résultat affiché vient toujours de l'hôte.
+	bool Busy;
+	float _busySince;
+	bool _resetArmed;
+	float _resetUntil;
+
+	void Begin() { Busy = true; _busySince = RealTime.Now; _resetArmed = false; Notice = null; }
+	string ButtonClass( string extra ) => "admin-button " + extra + (Busy ? " busy" : "");
+
+	void Close() { IsOpen = false; _resetArmed = false; Mouse.Visibility = MouseVisibility.Auto; }
+	void Refresh() => Inventory?.OpenAdmin();
+	void RunScan() { if ( Busy || !Inventory.IsValid() ) return; Begin(); Inventory.ScanAdmin(); }
+	void SetSourceFilter( string value ) => SourceFilter = value;
+	string FilterClass( string value ) => FilterClass( SourceFilter == value );
+	// Pas "active" : le bouton de s&box gère déjà cette classe et retire la nôtre.
+	static string FilterClass( bool active ) => active ? "filter is-on" : "filter";
+
+	void Select( AdminItem item ) { if ( Busy ) return; Fill( item ); Notice = null; _resetArmed = false; }
+
+	void Fill( AdminItem item )
+	{
+		Selected = item;
+		DisplayName = item.Label;
+		WeightText = item.Weight.ToString();
+		CanDrop = item.CanDrop;
+		CanStore = item.CanStore;
+	}
+
+	void SaveSelected()
+	{
+		if ( Selected == null || Busy || !Inventory.IsValid() ) return;
+		if ( !int.TryParse( WeightText, out var weight ) || weight < 0 ) { Notice = "Le poids doit être un nombre positif ou nul."; return; }
+		Begin();
+		Inventory.UpdateAdmin( Selected.Id, DisplayName, weight, CanDrop, CanStore );
+	}
+
+	void ResetSelected()
+	{
+		if ( Selected == null || Busy || !Inventory.IsValid() ) return;
+		if ( !_resetArmed ) { _resetArmed = true; _resetUntil = RealTime.Now + 3f; return; }
+		Begin();
+		Inventory.ResetAdmin( Selected.Id );
+	}
+
+	string RowClass( AdminItem item ) => Selected?.Id == item.Id ? "admin-row selected" : "admin-row";
+}

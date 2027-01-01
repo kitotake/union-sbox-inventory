@@ -50,6 +50,10 @@ public sealed class DxrpItemProvider : IInventoryItemProvider, IInventoryItemBeh
 				dto.DisplayIcon(), content.Grouping, price ) ) );
 		}
 
+		// Des variantes (imprimantes bronze, argent...) partagent un même contenu d'addon : son id ne suffit plus.
+		var shared = mode.Entities.Select( x => x.Content() ).Where( x => x != null )
+			.GroupBy( x => x.AddonContentId ).Where( x => x.Count() > 1 ).Select( x => x.Key ).ToHashSet();
+
 		foreach ( var dto in mode.Entities )
 		{
 			var content = dto.Content();
@@ -65,7 +69,7 @@ public sealed class DxrpItemProvider : IInventoryItemProvider, IInventoryItemBeh
 			var price = mode.MarketItems
 				.Where( m => m.Type == GameModeMarketItemType.Entity && m.ReferenceId == dto.Id && m.Quantity == 1 )
 				.OrderBy( m => m.SortOrder ).Select( m => (int?)m.Cost ).FirstOrDefault();
-			items.Add( DxrpMapping.ToEntityType( new( content.AddonContentId, dto.DisplayName(), dto.DisplayDescription(),
+			items.Add( DxrpMapping.ToEntityType( new( shared.Contains( content.AddonContentId ) ? content.Id : content.AddonContentId, dto.DisplayName(), dto.DisplayDescription(),
 				content.IconPath, content.Grouping, price ) ) );
 		}
 		return items;
@@ -76,8 +80,9 @@ public sealed class DxrpItemProvider : IInventoryItemProvider, IInventoryItemBeh
 			? GameModeEquipments.FindById( content.Id )
 			: null;
 
-	static GameModeEntityDto ResolveEntity( string itemId ) =>
-		DxrpMapping.TryParseEntity( itemId, out var id ) && GameModeAddonContents.FindByAddonContentId( id ) is { } content
+	internal static GameModeEntityDto ResolveEntity( string itemId ) =>
+		DxrpMapping.TryParseEntity( itemId, out var id )
+			&& (GameModeAddonContents.FindByAddonContentId( id ) ?? GameModeAddonContents.FindById( id )) is { } content
 			? GameModeEntities.FindById( content.Id )
 			: null;
 
@@ -199,12 +204,19 @@ public sealed partial class InventoryComponent
 		if ( !DxrpItemProvider.CanAct( player ) ) return TransferResult.Unavailable;
 		var equipment = player.CurrentEquipment;
 		if ( !DxrpItemProvider.IsStorable( player, equipment ) ) return TransferResult.Unavailable;
+		return StoreEquipment( player, equipment, -1 );
+	}
+
+	TransferResult StoreEquipment( Player player, Equipment equipment, int preferredHand )
+	{
+		// Une arme rangée à la ceinture peut être désactivée : le retrait se vérifie alors dans la liste.
+		bool wasEnabled = equipment.Enabled;
 		var content = equipment.Resource?.Content();
 		if ( content == null ) return TransferResult.Unavailable;
 
 		// Les munitions sont sauvegardées. Tout autre état (jerrican...) serait perdu : il doit être neuf.
 		var prefab = GameObject.GetPrefab( equipment.Resource.PrefabPath() );
-		if ( !prefab.IsValid() || equipment.Components.GetAll<IDroppedWeaponState>()
+		if ( !prefab.IsValid() || equipment.Components.GetAll<IDroppedWeaponState>( FindMode.EverythingInSelfAndDescendants )
 			.Any( state => state is not AmmoComponent && !state.IsAsGoodAsNew( prefab ) ) )
 			return TransferResult.Unavailable;
 
@@ -214,10 +226,68 @@ public sealed partial class InventoryComponent
 			catch ( Exception e )
 			{
 				// Arme toujours là : annuler le rangement. Déjà détruite : le garder, sinon elle serait perdue.
-				if ( equipment.IsValid() && equipment.Enabled ) throw;
+				if ( equipment.IsValid() && (wasEnabled ? equipment.Enabled : player.Equipment.Contains( equipment )) ) throw;
 				Log.Warning( $"[inventory] Retrait DXRP signalé en erreur après coup : {e.Message}" );
 			}
-		} );
+		}, preferredHand );
+	}
+
+	Equipment _drawn;
+
+	[Rpc.Host]
+	public void RequestEquipHand( int index )
+	{
+		if ( Allowed() ) ApplyEquipHand( index );
+	}
+
+	/// <summary>
+	/// Hôte : la touche d'une case sort son arme ; la même touche la range. L'arme est soit dans
+	/// l'inventaire, soit dans DXRP, jamais des deux côtés.
+	/// </summary>
+	internal void ApplyEquipHand( int index )
+	{
+		if ( index < 0 || index >= HandCount || !IsReady || Blocked ) return;
+		var player = GetComponent<Player>();
+		if ( !DxrpItemProvider.CanAct( player ) ) return;
+
+		bool isOut = DrawnHand >= 0 && _drawn.IsValid() && player.Equipment.Contains( _drawn );
+		if ( !isOut ) DrawnHand = -1;
+		else
+		{
+			bool onlyHolster = index == DrawnHand && Hands.Slots[index] == null;
+			// Sortie mais plus en main (la roue d'outils a pris les mains) : la touche la reprend.
+			if ( onlyHolster && player.CurrentEquipment != _drawn )
+			{
+				player.Switch( _drawn );
+				return;
+			}
+			// L'arme sortie est rangée d'abord ; en cas d'échec rien d'autre ne change.
+			var stored = _drawn.CanDrop ? StoreEquipment( player, _drawn, DrawnHand ) : TransferResult.Unavailable;
+			if ( stored != TransferResult.Ok )
+			{
+				player.Error( stored == TransferResult.TooHeavy ? "Poids maximal atteint."
+					: stored == TransferResult.StackFull ? "Inventaire plein." : "Impossible de ranger l'arme sortie." );
+				return;
+			}
+			DrawnHand = -1;
+			_drawn = null;
+			if ( onlyHolster ) return;
+		}
+
+		var stack = Hands.Slots[index];
+		if ( stack == null || !DxrpMapping.TryParse( stack.Type.Id, out var contentId )
+			|| GameModeAddonContents.FindByAddonContentId( contentId ) is not { } content
+			|| GameModeEquipments.FindById( content.Id ) is not { } resource ) return;
+		if ( player.HasEquipment( resource ) )
+		{
+			player.Error( "Tu as déjà cette arme sur toi." );
+			return;
+		}
+		// Même chemin que « Utiliser » : contrôles, retrait sauvegardé, puis don par DXRP.
+		ApplyUse( index, stack.Type.Id, InventoryArea.Hands, 0, Hands.Revision( index ) );
+		_drawn = player.Equipment.FirstOrDefault( x => x.EquipmentId == resource.GameModeAddonContentId );
+		if ( _drawn.IsValid() ) DrawnHand = index;
+		else player.Error( "Impossible de sortir cette arme." );
 	}
 
 	[Rpc.Host]
@@ -228,12 +298,15 @@ public sealed partial class InventoryComponent
 
 	internal void ApplyStoreEquipment()
 	{
+		// Lu avant le rangement : sans poids, l'équipement n'est pas au catalogue.
+		var content = GetComponent<Player>()?.CurrentEquipment?.Resource?.Content();
+		bool unknown = content != null && UnionItems.Find( DxrpMapping.ItemId( content.AddonContentId ) ) == null;
 		var result = StoreHeldEquipment();
 		var player = GetComponent<Player>();
 		if ( !player.IsValid() ) return;
 		if ( result == TransferResult.Ok ) player.Success( "Équipement rangé dans l'inventaire." );
 		else player.Error( result == TransferResult.TooHeavy ? "Poids maximal atteint."
-			: result == TransferResult.StackFull ? "Inventaire plein." : "Impossible de ranger cet équipement." );
+			: result == TransferResult.StackFull ? "Inventaire plein." : unknown ? "Poids non configuré pour cet équipement." : "Impossible de ranger cet équipement." );
 	}
 }
 
@@ -245,6 +318,12 @@ public static class DxrpItemCommands
 	{
 		var inventory = Sandbox.Game.ActiveScene?.GetAllComponents<InventoryComponent>().FirstOrDefault( x => !x.IsProxy );
 		if ( inventory != null ) Request( inventory );
+	}
+
+	internal static void EquipHand( InventoryComponent inventory, int index )
+	{
+		if ( !Networking.IsActive && Networking.IsHost ) inventory.ApplyEquipHand( index );
+		else inventory.RequestEquipHand( index );
 	}
 
 	internal static void Request( InventoryComponent inventory )
@@ -315,18 +394,32 @@ public sealed class DxrpItemBridge : GameObjectSystem<DxrpItemBridge>
 		InventoryComponent.HeldEquipmentLabel = DxrpItemProvider.HeldLabel;
 		InventoryComponent.StoreHeldRequest = DxrpItemCommands.Request;
 		Listen( Stage.StartFixedUpdate, 0, Watch, "UnionDxrpItems" );
+		InventoryComponent.SharedDigitKeys = false;
+		InventoryComponent.EquipHandRequest = DxrpItemCommands.EquipHand;
+		InventoryComponent.KeysReserved = KeysReserved;
+		InventoryComponent.RankPermission = ( inventory, permission ) =>
+			inventory.GetComponent<Player>() is { } player && player.IsValid() && RankSystem.HasPermission( player.SteamId, permission );
 		// Avant les OnUpdate : DXRP lit ses touches d'équipement dans celui du joueur.
 		Listen( Stage.StartUpdate, 0, ReserveKeys, "UnionDxrpKeys" );
 	}
 
-	const string Modifier = "alt";
-
 	void ReserveKeys()
 	{
-		if ( InventoryComponent.HotbarModifier == null || !Input.Keyboard.Down( InventoryComponent.HotbarModifier ) ) return;
-		// Alt + chiffre sert à la barre Union : DXRP ne doit pas changer d'arme en même temps.
-		for ( int i = 1; i <= 5; i++ ) Input.Clear( $"Slot{i}" );
+		if ( !InventoryComponent.SharedDigitKeys || InventoryComponent.TextInputFocused
+			|| Input.Keyboard.Down( InventoryComponent.GameKeyModifier ) ) return;
+		// Tant que la barre n'est pas reçue, DXRP garde ses touches.
+		var inventory = Scene.GetAllComponents<InventoryComponent>().FirstOrDefault( x => !x.IsProxy && x.View?.Hands != null );
+		if ( inventory == null ) return;
+		// Équipement verrouillé par DXRP : il ne changera pas d'arme, et ses tables de jeu lisent ces touches.
+		if ( KeysReserved( inventory ) ) return;
+		// Les cases vides sont aussi retirées : la barre Union est la seule à changer de case sans Alt.
+		for ( int i = 1; i <= InventoryComponent.HandCount; i++ ) Input.Clear( $"Slot{i}" );
+		Input.Clear( "SlotPrev" );
+		Input.Clear( "SlotNext" );
 	}
+
+	static bool KeysReserved( InventoryComponent inventory ) =>
+		inventory.GetComponent<Player>() is { } player && player.IsValid() && (player.CantSwitch || player.IsSeatHandsOnly);
 
 	void Watch()
 	{
@@ -338,7 +431,7 @@ public sealed class DxrpItemBridge : GameObjectSystem<DxrpItemBridge>
 			if ( Networking.IsHost && mode != null ) ItemAdmin.TryScan();
 		}
 		// Sans équipement DXRP (scène de démonstration), la barre garde ses touches habituelles.
-		InventoryComponent.HotbarModifier = mode?.Equipments.Count > 0 ? Modifier : null;
+		InventoryComponent.SharedDigitKeys = mode?.Equipments.Count > 0;
 		if ( !Networking.IsHost || mode == null ) return;
 		foreach ( var inventory in Scene.GetAllComponents<InventoryComponent>().ToList() )
 			inventory.WatchArrest();

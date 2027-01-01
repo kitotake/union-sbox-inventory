@@ -1,0 +1,22 @@
+@using Sandbox.UI
+@namespace UnionInventory
+@inherits Panel
+
+<root class=@GaugeClass>
+	<label class="weight-text">@($"{Weight / 1000f:0.#} / {Max / 1000f:0.#} kg")</label>
+	<div class="weight-track">
+		<div class="weight-fill" style="width: @(Percent)%;"></div>
+	</div>
+</root>
+
+@code
+{
+	/// <summary>Poids porté et limite, en grammes, tels qu'envoyés par l'hôte.</summary>
+	public long Weight { get; set; }
+	public int Max { get; set; }
+
+	int Percent => Max <= 0 ? 0 : (int)System.Math.Clamp( Weight * 100 / Max, 0, 100 );
+	string GaugeClass => Max > 0 && Weight >= Max ? "weight full" : "weight";
+
+	protected override int BuildHash() => System.HashCode.Combine( Weight, Max );
+}

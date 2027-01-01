@@ -9,10 +9,6 @@ namespace UnionInventory;
 /// </summary>
 public sealed class UnionInventoryBootstrap : GameObjectSystem<UnionInventoryBootstrap>
 {
-	// ESSAI UNIQUEMENT : inventaire ouvert sans personnage, rien n'est sauvegardé pour le joueur.
-	// Mettre à false dès qu'un système de personnages appelle SwitchCharacter.
-	const bool TestWithoutCharacter = true;
-
 	bool _announced;
 
 	public UnionInventoryBootstrap( Scene scene ) : base( scene )
@@ -29,11 +25,12 @@ public sealed class UnionInventoryBootstrap : GameObjectSystem<UnionInventoryBoo
 		if ( !_announced )
 		{
 			_announced = true;
-			// DXRP utilise déjà les chiffres : sous DXRP, la barre Union demande Alt.
+			// DXRP utilise aussi les chiffres : la barre Union les prend, Alt + chiffre reste à DXRP.
 			if ( Sandbox.Game.Ident?.Contains( "dxura" ) == true )
-				InventoryComponent.HotbarModifier = "alt";
+				InventoryComponent.SharedDigitKeys = true;
 			Log.Info( "[Union Inventory] système C# actif" );
-			if ( Networking.IsHost ) ItemAdmin.TryScan();
+			// Sous DXRP, le scan attend le mode de jeu (DxrpItemBridge).
+			if ( Networking.IsHost && Sandbox.Game.Ident?.Contains( "dxura" ) != true ) ItemAdmin.TryScan();
 		}
 
 		if ( Networking.IsHost )
@@ -41,16 +38,20 @@ public sealed class UnionInventoryBootstrap : GameObjectSystem<UnionInventoryBoo
 			foreach ( var player in players )
 			{
 				var go = player.GameObject;
-				if ( go.Components.Get<InventoryComponent>( FindMode.EverythingInSelf ).IsValid() ) continue;
 				if ( Networking.IsActive && go.Network.Owner == null ) continue;
-				var inventory = go.Components.Create<InventoryComponent>();
-				if ( TestWithoutCharacter ) inventory.RequireCharacter = false;
-				if ( Networking.IsActive ) go.Network.Refresh();
-				Log.Info( $"[Union Inventory] composant ajouté à {go.Name}" );
+				var inventory = go.Components.Get<InventoryComponent>( FindMode.EverythingInSelf );
+				if ( !inventory.IsValid() )
+				{
+					inventory = go.Components.Create<InventoryComponent>();
+					if ( Networking.IsActive ) go.Network.Refresh();
+					Log.Info( $"[Union Inventory] composant ajouté à {go.Name}" );
+				}
+				var owner = go.Network.Owner ?? Connection.Local;
+				if ( owner != null ) inventory.EnsurePlayerCharacter( (long)owner.SteamId );
 			}
 		}
 
-		if ( Application.IsDedicatedServer || Scene.GetAllComponents<InventoryPanel>().Any() ) return;
+		if ( Application.IsDedicatedServer ) return;
 		var ui = Scene.GetAllObjects( true ).FirstOrDefault( x => x.Name == "Union Inventory UI" );
 		if ( !ui.IsValid() )
 		{
@@ -58,7 +59,9 @@ public sealed class UnionInventoryBootstrap : GameObjectSystem<UnionInventoryBoo
 			ui.NetworkMode = NetworkMode.Never;
 		}
 		if ( !ui.Components.Get<ScreenPanel>().IsValid() ) ui.Components.Create<ScreenPanel>().ZIndex = 100;
-		ui.Components.Create<InventoryPanel>();
-		Log.Info( "[Union Inventory] interface créée" );
+		if ( !ui.Components.Get<InventoryPanel>().IsValid() )
+			ui.Components.Create<InventoryPanel>();
+		if ( !ui.Components.Get<ItemAdminPanel>().IsValid() )
+			ui.Components.Create<ItemAdminPanel>();
 	}
 }

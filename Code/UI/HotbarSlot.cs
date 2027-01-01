@@ -11,13 +11,14 @@ public sealed class HotbarSlot : Panel
 	public bool Active { get; set; }
 	public bool Interactive { get; set; }
 	public override bool WantsDrag => Interactive && Item != null;
+	public override bool HasTooltip => Interactive && Item != null && Menu?.Dragging != true;
+	protected override Panel CreateTooltipPanel() => ItemTooltip.Build( Menu, Item );
 
 	protected override void OnParametersSet()
 	{
 		AddClass( "hotbar-slot" );
 		SetClass( "is-active", Active );
 		DeleteChildren( true );
-		Tooltip = Interactive ? Item?.Label : null;
 		AddChild( new Label { Text = (Index + 1).ToString(), Classes = "hotbar-key" } );
 		if ( Item == null ) return;
 		if ( !string.IsNullOrEmpty( Item.IconPath ) )
@@ -49,10 +50,14 @@ public sealed class HotbarSlot : Panel
 		if ( !Interactive ) return;
 		Menu.CancelDrag(); // oublie un drag précédent lâché dans le vide
 		Menu.BeginDrag( InventoryArea.Hands, Index );
+		Menu.MoveGhost( e.ScreenPosition );
 	}
 
-	protected override void OnDrag( DragEvent e ) =>
+	protected override void OnDrag( DragEvent e )
+	{
 		Menu.UpdateDrag( (e.ScreenPosition.y - e.ScreenGrabPosition.y) / ScaleToScreen );
+		Menu.MoveGhost( e.ScreenPosition );
+	}
 
 	protected override void OnDragEnd( DragEvent e ) => Menu.EndDrag();
 	protected override void OnDragCancel( DragEvent e ) => Menu.CancelDrag();
