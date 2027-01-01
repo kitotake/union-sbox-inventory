@@ -231,7 +231,8 @@ public class UixDxrpGame : UixGame
 		}
 		var ammo = AmmoOf( equipment );
 		if ( ammo.IsValid() && state.Ammo >= 0 && state.Reserve >= 0 )
-			ammo.UpdateAmmoValues( Math.Clamp( state.Ammo, 0, ammo.MaxAmmo ), Math.Clamp( state.Reserve, 0, ammo.MaxReserveAmmo ) );
+			// Pas de plafond sur le chargeur : un chargeur plus grand (Union Weapons) n'est remonté qu'un instant plus tard.
+			ammo.UpdateAmmoValues( state.Ammo, Math.Clamp( state.Reserve, 0, ammo.MaxReserveAmmo ) );
 	}
 
 	public override List<long> Players() => GameUtils.Players.Where( x => x.IsValid() ).Select( x => x.SteamId ).ToList();

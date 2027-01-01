@@ -53,6 +53,9 @@ un objet. Alt + chiffre reste à DXRP. Poids : 20 kg mains + poches, plus la lim
 - « Liquide » : billets `cash` de l'inventaire, puis portefeuille DXRP. « Banque » : solde DXRP, sans exiger la carte bancaire.
 - `UixHost.Buy` : place vérifiée avant, objet remis après le débit, remboursé sinon (même si le joueur est parti). Le joueur envoie le
   prix vu : s'il a changé, l'achat est refusé. Un sac acheté s'équipe si le joueur n'en porte pas.
+- **Marché noir** : F7, « Placer un marché noir devant moi ». Même vendeur, autre tenue (`UixSellerSpot.Black`). Il ne vend que les articles
+  `UixItem.BlackMarket`, que le vendeur normal ne vend pas. Paiement en liquide (`Buy`) ou en argent sale (`BuyDirty`, objet `dirty_money`),
+  jamais en banque. Premier article : `up9_chargeur_long`, 2500, prix **choisi sans l'utilisateur**.
 
 ## Coffres
 - F7, onglet Coffres : placer devant soi, « Mettre ici », retirer, choisir l'accès. 24 cases et 50 kg, comme `StorageComponent`.
@@ -73,10 +76,13 @@ un objet. Alt + chiffre reste à DXRP. Poids : 20 kg mains + poches, plus la lim
 - `union_sbox_weapons` : numéros de série. Aucune dépendance, seulement des étiquettes (tags) sur l'objet de l'arme. `uix_game.csx` range
   `serie-<numéro>` dans `UixWeaponState.Serial` et le repose à la sortie, sinon `serie-aucune` ; `serie-rangee` est posée juste avant de retirer
   une arme qui entre dans l'inventaire. Sans ce module, ces étiquettes n'ont aucun effet. **Ne pas les renommer.**
+- `union_sbox_weapons`, accessoires : `UnionWeaponsInventory.csx` appelle les mêmes membres que la banque, plus les cases `Pocket / Hands / Pack`. L'objet `up9_chargeur_long` est déclaré ici et aussi là-bas : **garder le même identifiant**. Une arme
+  ressortie garde toutes ses balles (`Restore` ne plafonne plus à `MaxAmmo`), car le chargeur long est remonté un instant après.
 - `union_sbox_status` (C#) gère faim et soif. Pain et eau n'ont donc aucun effet ici.
 
 ## Derniers résultats (1er janvier 2027, s&box 26.12.26)
-- Banc : 114 réussis sur 114, dont R02 (numéro de série rangé avec l'arme).
+- Banc : 118 réussis sur 118, dont R02 (numéro de série rangé avec l'arme), T95 à T97 et U08 (marché noir).
+- Marché noir, en jeu par script : placé, ouvert, payé en liquide et en argent sale, refusé si l'argent sale manque ou si le prix a changé.
 - Numéro de série, en jeu par script avec `union_sbox_weapons` : rangée, ressortie, jetée, tombée à la mort, ramassée par un joueur factice, relue après relance.
 - Test `L01` de la banque : réussi avec les coffres (il avait échoué plus tôt, pendant une modification de la banque).
 - En jeu, seul, dans l'éditeur. Les actions ont été appelées par script, pas au clavier ni à la souris : don F7, déplacer, séparer,
