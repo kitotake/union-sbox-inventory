@@ -1,6 +1,32 @@
 # Inventaire Union RP pour s&box
 
-L’interface native utilise C#, Razor et SCSS. Les anciens dossiers `lua/` et `ui/` sont conservés comme prototypes et ne sont pas utilisés par cette interface.
+Deux versions vivent dans ce dépôt :
+
+| Version | Dossier | Usage |
+|---|---|---|
+| **Scripts `.csx`** | `csx/` | **Celle à utiliser.** La seule qui marche sur un serveur DXRP |
+| C# | `Code/` | Référence. Elle ne marche que dans l’éditeur : DXRP ne charge pas le C# d’un addon publié |
+
+## Version `.csx`
+
+Mains, poches, trois sacs, objets au sol, coffres, vendeurs, marché noir et panneau d’administration.
+
+| Touche | Effet |
+|---|---|
+| I | Ouvrir l’inventaire |
+| 1 à 9, molette | Choisir une case de main |
+| K | Ranger l’arme tenue |
+| F7 | Administration (permission `admin`) |
+
+- **Essayer :** ouvrir `csx/union_inventory_csx.sbproj` dans s&box. Ne pas activer les deux versions en même temps.
+- **Tout le détail :** [csx/REPRISE.md](csx/REPRISE.md) — fichiers, règles, sauvegardes, résultats et limites.
+- **État au 1er janvier 2027 :** 118 tests réussis hors du jeu, et essais en jeu seul, par script. Pas encore essayée à deux joueurs.
+
+---
+
+# Version C# (référence)
+
+La suite de cette page ne concerne que la version C#. Son interface utilise Razor et SCSS. Le dossier `ui/` est une ancienne démo web, qui ne sert pas au jeu.
 
 ## Utilisation
 
