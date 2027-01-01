@@ -428,7 +428,7 @@ public class UixDxrpGame : UixGame
 			box.Scale = new Vector3( 26f, 26f, 72f );
 			box.Center = new Vector3( 0f, 0f, 36f );
 			box.Static = true;
-			seller.Components.Create<UixSeller>();
+			seller.Components.Create<UixSeller>().Black = spot.Black;
 			seller.Enabled = true;
 			seller.NetworkSpawn();
 			return seller;

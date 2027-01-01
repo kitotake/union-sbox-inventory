@@ -289,6 +289,12 @@ public class UixService : Component, IGameEvents, Component.ISceneStage
 	}
 
 	[Rpc.Host]
+	public void AskBuyDirty( int request, int revision, string itemId, int count, int price )
+	{
+		if ( Host != null ) _ = Host.BuyDirty( CallerId(), request, revision, RealTime.Now, itemId, count, price );
+	}
+
+	[Rpc.Host]
 	public void AskPrice( string itemId, int price )
 	{
 		if ( Host == null || Rpc.Caller == null ) return;
@@ -304,6 +310,15 @@ public class UixService : Component, IGameEvents, Component.ISceneStage
 		if ( Host == null || Rpc.Caller == null ) return;
 		var caller = Rpc.Caller;
 		var view = Host.AdminPlaceSeller( CallerId(), caller.IsHost, id );
+		using ( Rpc.FilterInclude( caller ) ) ReceiveAdmin( IdOf( caller ), Json.Serialize( view ) );
+	}
+
+	[Rpc.Host]
+	public void AskPlaceBlackMarket()
+	{
+		if ( Host == null || Rpc.Caller == null ) return;
+		var caller = Rpc.Caller;
+		var view = Host.AdminPlaceBlackMarket( CallerId(), caller.IsHost );
 		using ( Rpc.FilterInclude( caller ) ) ReceiveAdmin( IdOf( caller ), Json.Serialize( view ) );
 	}
 

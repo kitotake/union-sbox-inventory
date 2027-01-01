@@ -273,7 +273,7 @@ public class UixHudPanel : Panel
 	readonly Label _offerCount;
 	readonly Label _offerTotal;
 	readonly Label _payCash;
-	readonly Label _payCard;
+	readonly Label _payCard, _payDirty, _shopTitle;
 	string _offersShown;
 	string _offer;
 	int _offerAmount = 1;
@@ -385,7 +385,7 @@ public class UixHudPanel : Panel
 
 		_shopPanel = UixMake.Box( _window, "panel right-panel shop hidden" );
 		var shopHead = UixMake.Box( _shopPanel, "panel-header" );
-		UixMake.Text( shopHead, "heading", "Vendeur" );
+		_shopTitle = UixMake.Text( shopHead, "heading", "Vendeur" );
 		_shopFunds = UixMake.Text( UixMake.Box( shopHead, "header-tools" ), "weight-text", "" );
 		_offers = UixMake.Box( _shopPanel, "panel-body offers" );
 		var order = UixMake.Box( _shopPanel, "order" );
@@ -397,6 +397,7 @@ public class UixHudPanel : Panel
 		var pay = UixMake.Box( _shopPanel, "actions" );
 		_payCash = UixMake.Button( pay, "action", "Payer en liquide", () => Buy( false ) );
 		_payCard = UixMake.Button( pay, "action", "Payer par la banque", () => Buy( true ) );
+		_payDirty = UixMake.Button( pay, "action", "Payer en argent sale", () => BuyDirty() );
 
 		_dialog = UixMake.Box( this, "dialog hidden" );
 		UixMake.Text( _dialog, "item-name", "Séparer la pile" );
@@ -527,12 +528,23 @@ public class UixHudPanel : Panel
 		_service.AskBuy( NextRequest(), _service.View.Revision, chosen.Item.Id, _offerAmount, chosen.Price, card );
 	}
 
+	public void BuyDirty()
+	{
+		var chosen = ChosenOffer();
+		if ( Busy || chosen == null ) return;
+		ClearSelection();
+		_service.AskBuyDirty( NextRequest(), _service.View.Revision, chosen.Item.Id, _offerAmount, chosen.Price );
+	}
+
 	void ShowShop()
 	{
 		var shop = Ready ? _shown.Shop : null;
 		_shopPanel.SetClass( "hidden", shop == null );
 		if ( shop == null ) { _offer = null; return; }
-		_shopFunds.Text = $"Liquide {UixMake.Money( shop.Cash )} · Banque {UixMake.Money( shop.Bank )}";
+		_shopTitle.Text = shop.Black ? "Marché noir" : "Vendeur";
+		_shopFunds.Text = $"Liquide {UixMake.Money( shop.Cash )} · " + (shop.Black ? $"Argent sale {UixMake.Money( shop.Dirty )}" : $"Banque {UixMake.Money( shop.Bank )}");
+		_payCard.SetClass( "hidden", shop.Black );
+		_payDirty.SetClass( "hidden", !shop.Black );
 		// Recréer les lignes remettrait la liste en haut : seulement si l'étal a changé.
 		var key = string.Join( "|", shop.Offers.Select( x => $"{x.Item.Id}:{x.Price}:{x.Item.Rarity}:{x.Item.Illegal}" ) );
 		if ( _offersShown != key )
@@ -552,6 +564,7 @@ public class UixHudPanel : Panel
 		_offerTotal.Text = chosen == null ? "" : UixMake.Money( total );
 		_payCash.SetClass( "disabled", Busy || chosen == null || total > shop.Cash );
 		_payCard.SetClass( "disabled", Busy || chosen == null || total > shop.Bank );
+		_payDirty.SetClass( "disabled", Busy || chosen == null || total > shop.Dirty );
 	}
 
 	void Send( int fromArea, int from, int toArea, int to, int count )
@@ -899,13 +912,15 @@ public class UixHudPanel : Panel
 
 	void ShowAdminSellers( UixAdminView view )
 	{
-		UixMake.Button( UixMake.Box( _rows, "uix-give" ), "", "Placer un vendeur devant moi", () => _service.AskPlaceSeller( "" ) );
+		var place = UixMake.Box( _rows, "uix-give" );
+		UixMake.Button( place, "", "Placer un vendeur devant moi", () => _service.AskPlaceSeller( "" ) );
+		UixMake.Button( place, "", "Placer un marché noir devant moi", () => _service.AskPlaceBlackMarket() );
 		int number = 0;
 		foreach ( var seller in view.Sellers )
 		{
 			var id = seller.Id;
 			var row = UixMake.Box( _rows, "uix-row" );
-			UixMake.Text( row, "cell wide", $"Vendeur {++number}, {seller.Distance}" );
+			UixMake.Text( row, "cell wide", $"{(seller.Black ? "Marché noir" : "Vendeur")} {++number}, {seller.Distance}" );
 			UixMake.Button( row, "", "Mettre ici", () => _service.AskPlaceSeller( id ) );
 			UixMake.Button( row, "", "Retirer", () => _service.AskRemoveSeller( id ) );
 		}

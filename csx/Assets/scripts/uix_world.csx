@@ -102,6 +102,8 @@ public class UixWorldBag : Component, Component.IPressable
 /// <summary>Vendeur. Le corps et les vêtements sont créés par chaque joueur ; le serveur n'envoie que la position.</summary>
 public class UixSeller : Component, Component.IPressable
 {
+	[Sync( SyncFlags.FromHost )] public bool Black { get; set; }
+
 	GameObject _body;
 
 	// Le même corps que les joueurs DXRP. Les classes de vêtements de s&box sont refusées à un script : on attache leurs modèles.
@@ -115,6 +117,15 @@ public class UixSeller : Component, Component.IPressable
 		"models/citizen_clothes/hair/moustache/models/moustache_m_human.vmdl"
 	};
 
+	static List<string> BlackOutfit() => new List<string>
+	{
+		"models/citizen_clothes/jacket/hoodie/models/hoodie_black_m_human.vmdl",
+		"models/citizen_clothes/trousers/cargopants/models/cargo_pants_m_human.vmdl",
+		"models/citizen_clothes/shoes/boots/models/boots_m_human.vmdl",
+		"models/citizen_clothes/hat/beanie/models/beanie_m_human.vmdl",
+		"models/citizen_clothes/hat/bandana_mask/models/bandana_mask_m_human.vmdl"
+	};
+
 	protected override void OnStart()
 	{
 		if ( Networking.IsDedicatedServer ) return;
@@ -126,7 +137,7 @@ public class UixSeller : Component, Component.IPressable
 		body.Set( "b_grounded", true );
 		// Parties du corps cachées par les vêtements : sinon la peau passe au travers.
 		foreach ( var part in new[] { "Chest", "Legs", "Feet" } ) body.SetBodyGroup( part, 1 );
-		foreach ( var path in Outfit() )
+		foreach ( var path in Black ? BlackOutfit() : Outfit() )
 		{
 			var piece = new GameObject( true, "Vêtement" );
 			piece.SetParent( _body, false );
@@ -151,7 +162,7 @@ public class UixSeller : Component, Component.IPressable
 
 	Component.IPressable.Tooltip? Component.IPressable.GetTooltip( Component.IPressable.Event e )
 	{
-		return new Component.IPressable.Tooltip( "Vendeur", "storefront", "Acheter" );
+		return new Component.IPressable.Tooltip( Black ? "Marché noir" : "Vendeur", "storefront", "Acheter" );
 	}
 
 	[Rpc.Host]

@@ -118,6 +118,8 @@ public class UixSellerSpot
 	public float Y { get; set; }
 	public float Z { get; set; }
 	public float Yaw { get; set; }
+	/// <summary>Marché noir : vend seulement les articles du marché noir, contre du liquide ou de l'argent sale.</summary>
+	public bool Black { get; set; }
 }
 
 /// <summary>Contenu de shop.json : prix modifiés dans F7 et vendeurs de toutes les cartes.</summary>
@@ -144,6 +146,9 @@ public class UixShopView
 	/// <summary>Billets de l'inventaire et portefeuille DXRP.</summary>
 	public long Cash { get; set; }
 	public long Bank { get; set; }
+	/// <summary>Marché noir : la banque est refusée, l'argent sale accepté.</summary>
+	public bool Black { get; set; }
+	public long Dirty { get; set; }
 }
 
 /// <summary>Caractéristiques d'un objet. Le poids est en grammes.</summary>
@@ -162,6 +167,8 @@ public class UixItem
 	/// <summary>Modèle de sac que cet objet équipe, sinon null.</summary>
 	public string PackTier { get; set; }
 	public bool EquipsPack => PackTier != null;
+	/// <summary>Vendu seulement au marché noir.</summary>
+	public bool BlackMarket { get; set; }
 	public int Rarity { get; set; }
 	public bool Illegal { get; set; }
 	public bool IsWeapon { get; set; }
@@ -200,6 +207,17 @@ public class UixCatalog
 		dirty.Usable = false;
 		dirty.Illegal = true;
 		Add( "bankcard", "Carte bancaire", "Nécessaire pour utiliser les distributeurs Union Bank.", "Banque", 1, 5, false ).Usable = false;
+		// Accessoires de l'addon union_sbox_weapons, qui fournit leurs icônes et les monte sur les armes.
+		Accessory( "up9_chargeur_long", "Chargeur long UP-9", "20 coups au lieu de 13. Se monte sur le pistolet Union UP-9.", 180, 2500 );
+	}
+
+	void Accessory( string id, string label, string description, int weight, int price )
+	{
+		var item = Add( id, label, description, "Accessoire", 5, weight, false );
+		item.Usable = false;
+		item.Illegal = true;
+		item.BlackMarket = true;
+		item.Price = price;
 	}
 
 	UixItem Add( string id, string label, string description, string category, int maxStack, int weight, bool consumed )
@@ -342,6 +360,7 @@ public class UixAdminItem
 public class UixAdminSeller
 {
 	public string Id { get; set; }
+	public bool Black { get; set; }
 	public string Distance { get; set; }
 }
 

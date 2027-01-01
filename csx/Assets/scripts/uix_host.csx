@@ -833,15 +833,30 @@ public class UixHost
 
 	static int MaxFor( UixItem item ) => Math.Min( item.MaxStack, MaxPerBuy );
 
-	static long Bills( UixInventory inventory ) => inventory.Everything().Where( x => x.Id == "cash" ).Sum( x => (long)x.Count );
+	static long Money( UixInventory inventory, string id ) => inventory.Everything().Where( x => x.Id == id ).Sum( x => (long)x.Count );
+	static long Bills( UixInventory inventory ) => Money( inventory, "cash" );
+
+	/// <summary>Le joueur est-il devant un marché noir ?</summary>
+	bool AtBlackMarket( UixInventory inventory )
+	{
+		foreach ( var spot in SellersHere() )
+			if ( spot.Black && _sellers.TryGetValue( spot.Id, out var seller ) && seller == inventory.Shop ) return true;
+		return false;
+	}
+
 	long Funds( UixInventory inventory ) => Bills( inventory ) + _game.Wallet( inventory.SteamId ) + _game.Bank( inventory.SteamId );
 
 	UixShopView ShowShop( UixInventory inventory )
 	{
 		inventory.ShownFunds = Funds( inventory );
-		var view = new UixShopView { Cash = Bills( inventory ) + _game.Wallet( inventory.SteamId ), Bank = _game.Bank( inventory.SteamId ) };
+		bool black = AtBlackMarket( inventory );
+		var view = new UixShopView
+		{
+			Cash = Bills( inventory ) + _game.Wallet( inventory.SteamId ), Bank = _game.Bank( inventory.SteamId ),
+			Black = black, Dirty = black ? Money( inventory, "dirty_money" ) : 0
+		};
 		foreach ( var item in _game.Catalog.Items )
-			if ( PriceOf( item ) > 0 ) view.Offers.Add( new UixOffer { Item = Show( item, 1 ), Price = PriceOf( item ), Max = MaxFor( item ) } );
+			if ( PriceOf( item ) > 0 && item.BlackMarket == black ) view.Offers.Add( new UixOffer { Item = Show( item, 1 ), Price = PriceOf( item ), Max = MaxFor( item ) } );
 		return view;
 	}
 
@@ -861,14 +876,14 @@ public class UixHost
 	}
 
 	/// <summary>Retire les billets et range l'achat. Renvoie null si c'est fait, sinon la raison : l'appelant rend alors les cases.</summary>
-	string Hand( UixInventory inventory, UixItem item, int count, int bills )
+	string Hand( UixInventory inventory, UixItem item, int count, int bills, string money )
 	{
 		foreach ( var slots in new[] { inventory.Save.Hands, inventory.Save.Pocket, inventory.Save.Pack } )
 		{
 			if ( slots == null ) continue;
 			for ( int i = 0; i < slots.Length && bills > 0; i++ )
 			{
-				if ( slots[i] == null || slots[i].Id != "cash" ) continue;
+				if ( slots[i] == null || slots[i].Id != money ) continue;
 				int taken = Math.Min( bills, slots[i].Count );
 				bills -= taken;
 				slots[i].Count -= taken;
@@ -890,7 +905,14 @@ public class UixHost
 	/// Achat. Le paiement DXRP se termine plus tard : la place est vérifiée avant, puis l'objet n'est remis
 	/// qu'une fois l'argent débité. S'il ne peut plus l'être, l'argent est rendu.
 	/// </summary>
-	public async Task Buy( long steamId, int request, int revision, double now, string itemId, int count, int seenPrice, bool card )
+	public Task Buy( long steamId, int request, int revision, double now, string itemId, int count, int seenPrice, bool card ) =>
+		Pay( steamId, request, revision, now, itemId, count, seenPrice, card, false );
+
+	/// <summary>Achat payé en entier avec l'objet « argent sale ». Seulement au marché noir.</summary>
+	public Task BuyDirty( long steamId, int request, int revision, double now, string itemId, int count, int seenPrice ) =>
+		Pay( steamId, request, revision, now, itemId, count, seenPrice, false, true );
+
+	async Task Pay( long steamId, int request, int revision, double now, string itemId, int count, int seenPrice, bool card, bool dirty )
 	{
 		var known = Find( steamId );
 		int before = known == null ? 0 : known.Ack;
@@ -898,17 +920,22 @@ public class UixHost
 		if ( inventory == null ) return;
 		var item = _game.Catalog.Find( itemId );
 		if ( inventory.Shop == null || item == null || PriceOf( item ) <= 0 || count < 1 || count > MaxFor( item ) ) { Refuse( inventory, "Achat impossible." ); return; }
+		bool black = AtBlackMarket( inventory );
+		if ( item.BlackMarket != black || (dirty && !black) ) { Refuse( inventory, "Achat impossible." ); return; }
+		if ( card && black ) { Refuse( inventory, "Le marché noir ne prend pas la carte." ); return; }
 		if ( inventory.Buying ) { Refuse( inventory, "Un paiement est déjà en cours." ); return; }
 		if ( !_game.EconomyOpen() ) { Refuse( inventory, "Le vendeur est fermé pour le moment." ); return; }
 		int price = PriceOf( item );
 		if ( price != seenPrice ) { Refuse( inventory, "Le prix a changé. Vérifie-le avant d'acheter." ); return; }
 		int total = price * count;
-		int bills = card ? 0 : (int)Math.Min( total, Bills( inventory ) );
+		var money = dirty ? "dirty_money" : "cash";
+		if ( dirty && Money( inventory, money ) < total ) { Refuse( inventory, "Pas assez d'argent sale." ); return; }
+		int bills = card ? 0 : (int)Math.Min( total, Money( inventory, money ) );
 		int due = total - bills;
 		if ( due > (card ? _game.Bank( steamId ) : _game.Wallet( steamId )) ) { Refuse( inventory, card ? "Pas assez d'argent en banque." : "Pas assez de liquide." ); return; }
 
 		var backup = inventory.Backup();
-		var failure = Hand( inventory, item, count, bills );
+		var failure = Hand( inventory, item, count, bills, money );
 		inventory.Restore( backup );
 		if ( failure != null ) { Refuse( inventory, failure ); return; }
 
@@ -933,11 +960,11 @@ public class UixHost
 		{
 			backup = inventory.Backup();
 			bool worn = item.EquipsPack && inventory.Save.Pack == null;
-			failure = Hand( inventory, item, count, bills );
+			failure = Hand( inventory, item, count, bills, money );
 			if ( failure != null ) inventory.Restore( backup );
 			else if ( Commit( inventory, backup, $"Acheté{(worn ? " et équipé" : "")} : {(count > 1 ? count + " x " : "")}{item.Label}" ) )
 			{
-				Log.Info( $"[Union csx] {steamId} a acheté {count} {item.Id} pour {total} $ ({(card ? "banque" : "liquide")})" );
+				Log.Info( $"[Union csx] {steamId} a acheté {count} {item.Id} pour {total} $ ({(card ? "banque" : dirty ? "argent sale" : "liquide")})" );
 				return;
 			}
 			else failure = NotSaved;
@@ -971,7 +998,12 @@ public class UixHost
 	}
 
 	/// <summary>Place un vendeur devant l'administrateur, ou y déplace celui dont l'identifiant est donné.</summary>
-	public UixAdminView AdminPlaceSeller( long steamId, bool isHost, string id )
+	public UixAdminView AdminPlaceSeller( long steamId, bool isHost, string id ) => PlaceSeller( steamId, isHost, id, false );
+
+	/// <summary>Place un nouveau marché noir. Il se déplace et se retire ensuite comme un vendeur.</summary>
+	public UixAdminView AdminPlaceBlackMarket( long steamId, bool isHost ) => PlaceSeller( steamId, isHost, "", true );
+
+	UixAdminView PlaceSeller( long steamId, bool isHost, string id, bool black )
 	{
 		var view = AdminView( steamId, isHost );
 		if ( !view.Allowed ) return view;
@@ -979,6 +1011,7 @@ public class UixHost
 		if ( _shop == null || (old == null && (!string.IsNullOrEmpty( id ) || _shop.Sellers.Count >= MaxSellers)) ) { view.Notice = "Vendeur impossible à placer."; return view; }
 		var spot = _game.PlaceAhead( steamId );
 		if ( spot == null ) { view.Notice = "Pas de place devant toi."; return view; }
+		spot.Black = old == null ? black : old.Black;
 		// Un vendeur déplacé reçoit un nouvel identifiant : l'ancien personnage est retiré, un autre est créé.
 		if ( old != null ) _shop.Sellers.Remove( old );
 		_shop.Sellers.Add( spot );
@@ -989,10 +1022,10 @@ public class UixHost
 			view.Notice = "Vendeur non enregistré.";
 			return view;
 		}
-		Log.Info( $"[Union csx] {steamId} a {(old == null ? "placé" : "déplacé")} un vendeur sur {spot.Map}" );
+		Log.Info( $"[Union csx] {steamId} a {(old == null ? "placé" : "déplacé")} un {(spot.Black ? "marché noir" : "vendeur")} sur {spot.Map}" );
 		SyncSellers();
 		view = AdminView( steamId, isHost );
-		view.Notice = _badSellers.Contains( spot.Id ) ? "Vendeur enregistré, mais il n'a pas pu apparaître." : old == null ? "Vendeur placé" : "Vendeur déplacé";
+		view.Notice = _badSellers.Contains( spot.Id ) ? "Vendeur enregistré, mais il n'a pas pu apparaître." : (spot.Black ? "Marché noir " : "Vendeur ") + (old == null ? "placé" : "déplacé");
 		return view;
 	}
 
@@ -1202,7 +1235,7 @@ public class UixHost
 			view.Items.Add( new UixAdminItem { Id = item.Id, Label = item.Label, Rarity = info.Rarity, Illegal = info.Illegal, Price = PriceOf( item ) } );
 		}
 		foreach ( var spot in SellersHere() )
-			view.Sellers.Add( new UixAdminSeller { Id = spot.Id, Distance = $"à {_game.DistanceTo( steamId, spot ) * 0.0254f:0} m de toi" } );
+			view.Sellers.Add( new UixAdminSeller { Id = spot.Id, Black = spot.Black, Distance = $"à {_game.DistanceTo( steamId, spot ) * 0.0254f:0} m de toi" } );
 		foreach ( var spot in Chests.Here() )
 			view.Chests.Add( new UixAdminChest
 			{
