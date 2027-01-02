@@ -1004,7 +1004,8 @@ public static class UixTests
 		w.Game.Wallets[7] = 20; w.Put( 7, P, 0, "cash", 5 ); w.Put( 7, P, 1, "dirty_money", 300 );
 		var shop = w.Host.View( 7 ).Shop;
 		Check( shop.Black && shop.Dirty == 300 && shop.Cash == 25, "argent montré" );
-		Check( shop.Offers.Count == 1 && shop.Offers[0].Item.Id == Mag && shop.Offers[0].Item.Illegal && shop.Offers[0].Price == 2500, "seulement les accessoires, illégaux" );
+		Check( shop.Offers.Count == 2 && shop.Offers.All( x => x.Item.Category == "Accessoire" && x.Item.Illegal ), "seulement les accessoires, illégaux" );
+		Check( shop.Offers.First( x => x.Item.Id == Mag ).Price == 2500 && shop.Offers.First( x => x.Item.Id == "up9_silencieux" ).Price == 4000, "prix de départ" );
 		w = Shop( 7 );
 		shop = w.Host.View( 7 ).Shop;
 		Check( !shop.Black && shop.Offers.Count > 0 && !shop.Offers.Any( x => x.Item.Id == Mag ), "pas chez le vendeur normal" );

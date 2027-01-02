@@ -209,6 +209,7 @@ public class UixCatalog
 		Add( "bankcard", "Carte bancaire", "Nécessaire pour utiliser les distributeurs Union Bank.", "Banque", 1, 5, false ).Usable = false;
 		// Accessoires de l'addon union_sbox_weapons, qui fournit leurs icônes et les monte sur les armes.
 		Accessory( "up9_chargeur_long", "Chargeur long UP-9", "20 coups au lieu de 13. Se monte sur le pistolet Union UP-9.", 180, 2500 );
+		Accessory( "up9_silencieux", "Silencieux UP-9", "Tir plus discret, flamme réduite, mêmes dégâts. Se monte sur le pistolet Union UP-9.", 250, 4000 );
 	}
 
 	void Accessory( string id, string label, string description, int weight, int price )
