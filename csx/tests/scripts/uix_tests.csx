@@ -1670,4 +1670,100 @@ public static class UixTests
 			Check( water == 17 && all.Count( x => x.Id == "ak" ) == 1, "étape " + step + " : " + water );
 		}
 	} );
+
+	// --- Objets déclarés par les autres modules, et échange groupé.
+
+	static UixItem Cloth() => new UixItem { Id = "tissu", Label = "Tissu", Description = "Un coupon de tissu.", Category = "Ressource", Icon = "icons/tissu.png", MaxStack = 20, Weight = 100, Price = 10 };
+
+	public static void T110_objet_declare_par_un_autre_module() => InScene( () =>
+	{
+		var w = Start( 7 );
+		Check( w.Game.Catalog.Find( "tissu" ) == null, "inconnu au départ" );
+		Check( UixCatalog.Declare( "union-fabrication", Cloth() ) == null, "accepté" );
+		Check( w.Game.Catalog.Find( "tissu" ).Label == "Tissu" && new UixCatalog().Find( "tissu" ) != null && UixCatalog.Lookup( "tissu" ) != null && UixCatalog.Lookup( "bread" ).Label == "Pain" && UixCatalog.Lookup( "rien" ) == null, "connu partout, même d'un catalogue déjà créé" );
+		Check( w.Game.Catalog.Items.Count( x => x.Id == "tissu" ) == 1 && w.Game.Catalog.Items.Any( x => x.Id == "bread" ), "à la suite des objets Union" );
+		w.Put( 7, P, 0, "tissu", 15 );
+		w.Put( 7, P, 1, "tissu", 10 );
+		w.Move( 7, P, 1, P, 0, 10 );
+		Check( w.Show( 7, P ).StartsWith( "tissu20,tissu5" ), "s'empile comme les autres : " + w.Show( 7, P ) );
+		Check( w.Host.View( 7 ).Pocket[0].Label == "Tissu" && !w.Host.View( 7 ).Pocket[0].Usable && w.Host.View( 7 ).Weight == 2500, "nom et poids" );
+		w.Crash(); w.Advance();
+		Check( w.Show( 7, P ).StartsWith( "tissu20,tissu5" ), "gardé après un redémarrage" );
+		w = Shop( 7 );
+		Check( w.Host.View( 7 ).Shop.Offers.Any( x => x.Item.Id == "tissu" && x.Price == 10 ), "en vente chez le vendeur" );
+		w.Game.Wallets[7] = 1000;
+		Check( Buy( w, 7, "tissu", 3, false ).Contains( "Tissu" ) && w.Host.Find( 7 ).Everything().Where( x => x.Id == "tissu" ).Sum( x => x.Count ) == 3, "acheté" );
+	} );
+
+	public static void T111_declarations_refusees()
+	{
+		var w = Start( 7 );
+		string Try( string module, Action<UixItem> change )
+		{
+			var item = Cloth();
+			change( item );
+			return UixCatalog.Declare( module, item );
+		}
+		Check( Try( "a", x => x.Id = "bread" ) != null && w.Game.Catalog.Find( "bread" ).Label == "Pain", "un objet Union ne se remplace pas" );
+		Check( Try( "a", x => x.Id = "" ) != null && Try( "a", x => x.Id = "Tissu Bleu" ) != null && Try( "a", x => x.Id = null ) != null, "identifiant" );
+		Check( Try( "a", x => x.Label = " " ) != null && Try( "", x => { } ) != null && UixCatalog.Declare( "a", null ) != null, "nom, module ou objet absent" );
+		Check( Try( "a", x => x.IsWeapon = true ) != null && Try( "a", x => x.PackTier = "basic" ) != null, "ni arme ni sac" );
+		Check( Try( "a", x => x.MaxStack = 0 ) != null && Try( "a", x => x.Weight = -1 ) != null, "pile ou poids impossible" );
+		Check( Try( "a", x => { } ) == null && Try( "b", x => x.Label = "Autre" ) != null && w.Game.Catalog.Find( "tissu" ).Label == "Tissu", "déjà à un autre module" );
+		Check( Try( "a", x => x.Label = "Tissu bleu" ) == null && w.Game.Catalog.Find( "tissu" ).Label == "Tissu bleu" && w.Game.Catalog.Items.Count( x => x.Id == "tissu" ) == 1, "le même module met à jour le sien" );
+	}
+
+	static List<UixStack> Wants( string id, int count ) => new List<UixStack> { new UixStack { Id = id, Count = count } };
+	static UixStack Gives( string id, int count ) => new UixStack { Id = id, Count = count };
+
+	public static void T112_echange_groupe()
+	{
+		var w = Start( 7 );
+		w.Put( 7, P, 0, "water", 3 ); w.Put( 7, B, 0, "water", 4 ); w.Put( 7, H, 2, "bread", 2 );
+		var wants = Wants( "water", 6 );
+		wants.Add( new UixStack { Id = "bread", Count = 1 } );
+		int revision = w.Rev( 7 );
+		Check( w.Host.Exchange( 7, wants, Gives( "radio", 1 ), false ) == null && w.Rev( 7 ) == revision && w.Show( 7, P ).StartsWith( "water3" ), "à blanc : possible, et rien ne change" );
+		Check( w.Host.Exchange( 7, wants, Gives( "radio", 1 ), true ) == null, "fait" );
+		var all = w.Host.Find( 7 ).Everything();
+		Check( all.Where( x => x.Id == "water" ).Sum( x => x.Count ) == 1 && all.Where( x => x.Id == "bread" ).Sum( x => x.Count ) == 1 && all.Count( x => x.Id == "radio" && x.Label == "Radio" ) == 1, "six eaux et un pain contre une radio" );
+		Check( w.Rev( 7 ) > revision, "le joueur voit le changement" );
+		w.Crash(); w.Advance();
+		Check( w.Host.Find( 7 ).Everything().Count( x => x.Id == "radio" ) == 1, "enregistré" );
+	}
+
+	public static void T113_echange_refuse_sans_rien_changer()
+	{
+		var w = Start( 7 );
+		w.Put( 7, P, 0, "water", 3 );
+		string before = w.Show( 7, P );
+		Check( w.Host.Exchange( 7, Wants( "water", 4 ), Gives( "radio", 1 ), true ) != null && w.Show( 7, P ) == before, "il manque une eau" );
+		Check( w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "inconnu", 1 ), true ) != null && w.Host.Exchange( 7, Wants( "water", 0 ), Gives( "radio", 1 ), true ) != null
+			&& w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "radio", 0 ), true ) != null && w.Host.Exchange( 7, Wants( "water", -5 ), Gives( "radio", 1 ), true ) != null, "objet inconnu ou quantité nulle" );
+		Check( w.Host.Exchange( 99, Wants( "water", 1 ), Gives( "radio", 1 ), true ) != null, "joueur inconnu" );
+		w.Game.All[7].Able = false;
+		Check( w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "radio", 1 ), true ) != null, "menotté" );
+		w.Game.All[7].Able = true;
+		FileSystem.Data.CreateDirectory( UixStore.PathFor( 7 ) + ".0" );
+		Check( w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "radio", 1 ), true ) != null && w.Show( 7, P ) == before, "disque en panne : rien n'a changé" );
+	}
+
+	public static void T114_echange_et_place()
+	{
+		var w = Start( 7 );
+		for ( int i = 0; i < 9; i++ ) w.Put( 7, H, i, "keys", 1 );
+		for ( int i = 0; i < 6; i++ ) { w.Put( 7, P, i, "keys", 1 ); w.Put( 7, B, i, "keys", 1 ); }
+		w.Put( 7, P, 3, "water", 2 );
+		Check( w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "radio", 1 ), true ) != null && w.Show( 7, P ).Contains( "water2" ), "plein : refusé" );
+		Check( w.Host.Exchange( 7, Wants( "water", 2 ), Gives( "radio", 1 ), true ) == null && w.Show( 7, P ).Contains( "radio1" ), "la place libérée par les ingrédients sert" );
+	}
+
+	public static void T115_echange_ne_prend_pas_une_arme_sortie()
+	{
+		var w = WithGun( 7 );
+		w.Press( 7, 1 );
+		Check( w.Host.Exchange( 7, Wants( "ak", 1 ), Gives( "radio", 1 ), true ) != null && w.Total( 7, "ak" ) == 1 && w.Save( 7 ).Drawn == 0, "une arme n'est pas un ingrédient" );
+		w.Put( 7, P, 0, "water", 1 );
+		Check( w.Host.Exchange( 7, Wants( "water", 1 ), Gives( "radio", 1 ), true ) == null && w.Save( 7 ).Drawn == 0 && w.Game.All[7].Held != null, "l'arme reste en main pendant l'échange" );
+	}
 }

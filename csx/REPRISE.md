@@ -68,6 +68,16 @@ un objet. Alt + chiffre reste à DXRP. Poids : 20 kg mains + poches, plus la lim
 - Une arme rangée garde `StoredBy` : si DXRP la rend après un crash, le doublon est retiré même si elle est au coffre.
 - Ni jeter ni utiliser depuis un coffre : « Utiliser » y prend l'objet. Modèle : casier du moteur, avec sa porte.
 
+## Ouvrir le catalogue à un autre module
+- `UixCatalog.Declare( module, UixItem )` ajoute un objet, ou met à jour celui du même module. Réponse null : accepté ; sinon, la raison. Un objet
+  Union ou d'un autre module ne se remplace pas ; ni arme ni sac. À appeler **chez le serveur et chez chaque joueur**, toutes les quelques secondes :
+  un rechargement de script vide la liste. Le module livre l'icône, 192 x 192, dans son dossier `icons/`.
+- `UixCatalog.Lookup( id )` : l'objet, ou null, sans recréer un catalogue.
+- `UixHost.Exchange( joueur, à retirer, à donner, commit )` : retire plusieurs objets et en donne un, en une seule sauvegarde, tout ou rien.
+  `commit` faux : essai à blanc, place et poids compris. Une arme ne se consomme pas par là.
+- Un objet dont le module est absent reste dans sa case, mais il est traité comme une arme inconnue : 1000 g et pile de 1. Il redevient normal au retour du module.
+- Exemples : `ufa_link.csx` (fabrication), `ume_link.csx` (soins). **Ne pas renommer ces trois membres.**
+
 ## Autres addons
 - `union-sbox-bank` : `ub_link.csx` appelle `UixCatalog.Find`, `UixHost.Find / View / PickUp / Changed`, `UixInventory.Everything / Backup /
   Restore / Save / Revision / Dirty / Closing`, `UixStore.Write`. **Ne pas renommer ces membres.** Les objets `cash`, `dirty_money` et
@@ -81,6 +91,8 @@ un objet. Alt + chiffre reste à DXRP. Poids : 20 kg mains + poches, plus la lim
 - `union_sbox_status` (C#) gère faim et soif. Pain et eau n'ont donc aucun effet ici.
 
 ## Derniers résultats (1er janvier 2027, s&box 26.12.26)
+- 2 janvier 2027, après l'ouverture du catalogue : 112 tests réussis sur 112 lancés, dont T110 à T115. Les 12 tests réseau n'ont pas été relancés : le dépôt
+  compilé du moteur n'est plus sur ce PC. **Ni Declare ni Exchange n'ont été essayés en jeu.**
 - Banc : 118 réussis sur 118, dont R02 (numéro de série rangé avec l'arme), T95 à T97 et U08 (marché noir).
 - Marché noir, en jeu par script : placé, ouvert, payé en liquide et en argent sale, refusé si l'argent sale manque ou si le prix a changé.
 - Numéro de série, en jeu par script avec `union_sbox_weapons` : rangée, ressortie, jetée, tombée à la mort, ramassée par un joueur factice, relue après relance.

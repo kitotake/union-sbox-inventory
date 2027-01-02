@@ -174,6 +174,8 @@ public class UixItem
 	public bool IsWeapon { get; set; }
 	/// <summary>Prix de départ chez le vendeur, 0 s'il ne le propose pas. -1 : ne se vend jamais (argent, carte, armes).</summary>
 	public int Price { get; set; } = -1;
+	/// <summary>Module qui a déclaré cet objet. Vide : l'inventaire lui-même.</summary>
+	public string Module { get; set; } = "";
 }
 
 /// <summary>
@@ -182,7 +184,58 @@ public class UixItem
 /// </summary>
 public class UixCatalog
 {
-	public readonly List<UixItem> Items = new List<UixItem>();
+	// Breen refuse un champ static modifiable, mais le contenu d'une liste peut changer.
+	static readonly List<UixItem> Declared = new List<UixItem>();
+
+	static readonly UixCatalog Shared = new UixCatalog();
+
+	readonly List<UixItem> _own = new List<UixItem>();
+
+	/// <summary>Pour les autres modules : l'objet de ce nom, ou null. Évite de recréer un catalogue à chaque recherche.</summary>
+	public static UixItem Lookup( string id ) => Shared.Find( id );
+
+	/// <summary>Objets Union, puis ceux des autres modules.</summary>
+	public List<UixItem> Items
+	{
+		get
+		{
+			var all = new List<UixItem>( _own );
+			all.AddRange( Declared );
+			return all;
+		}
+	}
+
+	/// <summary>
+	/// Porte d'entrée des autres modules : ajoute un objet, ou met à jour celui que le même module avait déclaré. À appeler
+	/// chez le serveur et chez chaque joueur, et de temps en temps : un rechargement de script vide cette liste.
+	/// L'icône est livrée par le module. null : accepté. Sinon, la raison du refus.
+	/// </summary>
+	public static string Declare( string module, UixItem item )
+	{
+		if ( string.IsNullOrWhiteSpace( module ) || item == null ) return "Module ou objet absent.";
+		if ( !IsId( item.Id ) ) return "Identifiant : lettres minuscules sans accent, chiffres et « _ », 40 au plus.";
+		if ( string.IsNullOrWhiteSpace( item.Label ) ) return "Il faut un nom.";
+		if ( item.IsWeapon || item.EquipsPack ) return "Ni arme ni sac.";
+		if ( item.MaxStack < 1 || item.Weight < 0 ) return "Pile ou poids impossible.";
+		foreach ( var own in Shared._own ) if ( own.Id == item.Id ) return $"« {item.Id} » est déjà un objet de l'inventaire.";
+		item.Module = module;
+		for ( int i = 0; i < Declared.Count; i++ )
+		{
+			if ( Declared[i].Id != item.Id ) continue;
+			if ( Declared[i].Module != module ) return $"« {item.Id} » est déjà déclaré par {Declared[i].Module}.";
+			Declared[i] = item;
+			return null;
+		}
+		Declared.Add( item );
+		return null;
+	}
+
+	static bool IsId( string id )
+	{
+		if ( string.IsNullOrEmpty( id ) || id.Length > 40 ) return false;
+		foreach ( char c in id ) if ( !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') ) return false;
+		return true;
+	}
 
 	public UixCatalog()
 	{
@@ -227,13 +280,14 @@ public class UixCatalog
 			Id = id, Label = label, Description = description, Category = category, Icon = $"icons/{id}.png",
 			MaxStack = maxStack, Weight = weight, Usable = true, CanSplit = maxStack > 1, ConsumeOnUse = consumed
 		};
-		Items.Add( item );
+		_own.Add( item );
 		return item;
 	}
 
 	public UixItem Find( string id )
 	{
-		foreach ( var item in Items ) if ( item.Id == id ) return item;
+		foreach ( var item in _own ) if ( item.Id == id ) return item;
+		foreach ( var item in Declared ) if ( item.Id == id ) return item;
 		return null;
 	}
 }

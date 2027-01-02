@@ -1104,6 +1104,56 @@ public class UixHost
 		return true;
 	}
 
+	/// <summary>
+	/// Pour les autres modules : retire tous ces objets et en donne un autre, en une seule sauvegarde. Tout ou rien.
+	/// commit faux : essai à blanc, place et poids compris, qui ne change rien. null : possible, ou fait. Sinon, la raison.
+	/// </summary>
+	public string Exchange( long steamId, List<UixStack> take, UixStack give, bool commit )
+	{
+		var inventory = Find( steamId );
+		if ( inventory == null || inventory.Closing ) return "Ton inventaire n'est pas prêt.";
+		if ( !_game.CanAct( steamId ) ) return "Impossible pour le moment.";
+		var made = give == null ? null : _game.Catalog.Find( give.Id );
+		if ( made == null || give.Count <= 0 || take == null || take.Any( x => x == null || x.Count <= 0 ) ) return "Échange impossible.";
+		var backup = inventory.Backup();
+		string failure = null;
+		foreach ( var wanted in take )
+		{
+			var item = _game.Catalog.Find( wanted.Id );
+			// Une arme garde son état et son numéro : elle ne se consomme pas ici.
+			if ( item == null ) failure = "Échange impossible.";
+			else if ( !Remove( inventory, wanted.Id, wanted.Count ) ) failure = $"Il te manque : {item.Label}.";
+			if ( failure != null ) break;
+		}
+		if ( failure == null ) failure = AddAll( inventory, new UixStack { Id = made.Id, Label = made.Label, Count = give.Count }, out _ );
+		if ( failure == null && commit && !Persist( inventory ) ) failure = NotSaved;
+		if ( failure != null || !commit )
+		{
+			inventory.Restore( backup );
+			return failure;
+		}
+		Touch( inventory );
+		return null;
+	}
+
+	/// <summary>Retire des poches, puis du sac, puis des mains. false : il n'y en a pas assez, l'appelant rend les cases.</summary>
+	static bool Remove( UixInventory inventory, string id, int count )
+	{
+		foreach ( var slots in new[] { inventory.Save.Pocket, inventory.Save.Pack, inventory.Save.Hands } )
+		{
+			if ( slots == null ) continue;
+			for ( int i = 0; i < slots.Length && count > 0; i++ )
+			{
+				if ( slots[i] == null || slots[i].Id != id ) continue;
+				int taken = Math.Min( count, slots[i].Count );
+				slots[i].Count -= taken;
+				count -= taken;
+				if ( slots[i].Count == 0 ) slots[i] = null;
+			}
+		}
+		return count == 0;
+	}
+
 	/// <summary>Objet posé au sol par un joueur. Enregistré comme pris en même temps que le joueur qui le reçoit.</summary>
 	public bool PickUpItem( long steamId, UixBag item, double now )
 	{
