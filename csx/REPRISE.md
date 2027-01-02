@@ -92,7 +92,7 @@ un objet. Alt + chiffre reste à DXRP. Poids : 20 kg mains + poches, plus la lim
 
 ## Derniers résultats (1er janvier 2027, s&box 26.12.26)
 - 2 janvier 2027, après l'ouverture du catalogue : 112 tests réussis sur 112 lancés, dont T110 à T115. Les 12 tests réseau n'ont pas été relancés : le dépôt
-  compilé du moteur n'est plus sur ce PC. **Ni Declare ni Exchange n'ont été essayés en jeu.**
+  compilé du moteur n'est plus sur ce PC. En jeu, par script, seul : objets déclarés par deux modules, montrés avec leurs icônes, proposés par le vendeur, échangés par un établi, gardés après relance.
 - Banc : 118 réussis sur 118, dont R02 (numéro de série rangé avec l'arme), T95 à T97 et U08 (marché noir).
 - Marché noir, en jeu par script : placé, ouvert, payé en liquide et en argent sale, refusé si l'argent sale manque ou si le prix a changé.
 - Numéro de série, en jeu par script avec `union_sbox_weapons` : rangée, ressortie, jetée, tombée à la mort, ramassée par un joueur factice, relue après relance.
