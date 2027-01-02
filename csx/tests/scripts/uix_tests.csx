@@ -1012,6 +1012,23 @@ public static class UixTests
 		w.Game.Banks[7] = 90000;
 		Check( Buy( w, 7, Mag, 1, true ) == "Achat impossible." && w.Game.Banks[7] == 90000, "demande truquée" );
 	} );
+	public static void T95_porte_d_entree_des_autres_modules() => InScene( () =>
+	{
+		UixItem Piece( string id, int price ) => new UixItem { Id = id, Label = "Viseur", Category = "Accessoire", MaxStack = 5, Weight = 120, Illegal = true, BlackMarket = true, Price = price };
+		Check( !UixCatalog.Register( null ) && !UixCatalog.Register( new UixItem { Id = "x" } ) && !UixCatalog.Register( Piece( "", 1 ) ), "objet incomplet refusé" );
+		Check( !UixCatalog.Register( Piece( "cash", 1 ) ) && !UixCatalog.Register( Piece( "backpack", 1 ) ), "l'argent et les sacs restent à l'inventaire" );
+		Check( !UixCatalog.Register( new UixItem { Id = "ak", Label = "Arme", MaxStack = 1, IsWeapon = true } ), "une arme n'entre pas par là" );
+		int before = new UixCatalog().Items.Count;
+		Check( UixCatalog.Register( Piece( "viseur_essai", 900 ) ) && UixCatalog.Register( Piece( "viseur_essai", 950 ) ) && new UixCatalog().Items.Count == before + 1, "ajouté une seule fois" );
+		Check( UixCatalog.Register( Piece( Mag, 2600 ) ) && new UixCatalog().Items.Count == before + 1, "un accessoire d'ici est remplacé, pas doublé" );
+		// Vendu, acheté et rangé comme n'importe quel objet.
+		var w = BlackShop( 7 );
+		var shop = w.Host.View( 7 ).Shop;
+		Check( shop.Offers.Any( x => x.Item.Id == "viseur_essai" && x.Price == 950 ) && shop.Offers.First( x => x.Item.Id == Mag ).Price == 2600, "au marché noir, au prix du module" );
+		w.Put( 7, P, 0, "cash", 2000 );
+		Buy( w, 7, "viseur_essai", 1, false );
+		Check( w.Host.Find( 7 ).Everything().Any( x => x.Id == "viseur_essai" ), "acheté" );
+	} );
 	public static void T96_marche_noir_liquide_ou_argent_sale() => InScene( () =>
 	{
 		var w = BlackShop( 7 );

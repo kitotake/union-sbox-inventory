@@ -182,7 +182,42 @@ public class UixItem
 /// </summary>
 public class UixCatalog
 {
-	public readonly List<UixItem> Items = new List<UixItem>();
+	readonly List<UixItem> _own = new List<UixItem>();
+
+	// Objets apportés par d'autres modules. Communs à tous les catalogues : le serveur et l'écran de chaque joueur ont le leur.
+	static readonly List<UixItem> Shared = new List<UixItem>();
+
+	/// <summary>
+	/// Porte d'entrée pour un autre module : il ajoute ses objets au démarrage, sur le serveur ET chez chaque joueur. Il peut remplacer un
+	/// accessoire d'ici, jamais l'argent, une carte ou un sac. Faux : objet refusé.
+	/// </summary>
+	public static bool Register( UixItem item )
+	{
+		if ( item == null || string.IsNullOrEmpty( item.Id ) || string.IsNullOrEmpty( item.Label ) || item.Weight < 0 || item.MaxStack < 1 ) return false;
+		if ( item.IsWeapon || !string.IsNullOrEmpty( item.PackTier ) || item.Id.Contains( ":" ) ) return false;
+		foreach ( var own in new UixCatalog()._own ) if ( own.Id == item.Id && own.Category != "Accessoire" ) return false;
+		Shared.RemoveAll( x => x.Id == item.Id );
+		Shared.Add( item );
+		return true;
+	}
+
+	/// <summary>Tous les objets : ceux d'ici, puis ceux des autres modules.</summary>
+	public List<UixItem> Items
+	{
+		get
+		{
+			var all = new List<UixItem>();
+			foreach ( var item in _own ) if ( FindIn( Shared, item.Id ) == null ) all.Add( item );
+			all.AddRange( Shared );
+			return all;
+		}
+	}
+
+	static UixItem FindIn( List<UixItem> items, string id )
+	{
+		foreach ( var item in items ) if ( item.Id == id ) return item;
+		return null;
+	}
 
 	public UixCatalog()
 	{
@@ -207,7 +242,7 @@ public class UixCatalog
 		dirty.Usable = false;
 		dirty.Illegal = true;
 		Add( "bankcard", "Carte bancaire", "Nécessaire pour utiliser les distributeurs Union Bank.", "Banque", 1, 5, false ).Usable = false;
-		// Accessoires de l'addon union_sbox_weapons, qui fournit leurs icônes et les monte sur les armes.
+		// Premiers accessoires de l'addon union_sbox_weapons, d'avant la porte d'entrée. Il les remplace par les siens en démarrant.
 		Accessory( "up9_chargeur_long", "Chargeur long UP-9", "20 coups au lieu de 13. Se monte sur le pistolet Union UP-9.", 180, 2500 );
 		Accessory( "up9_silencieux", "Silencieux UP-9", "Tir plus discret, flamme réduite, mêmes dégâts. Se monte sur le pistolet Union UP-9.", 250, 4000 );
 	}
@@ -228,15 +263,11 @@ public class UixCatalog
 			Id = id, Label = label, Description = description, Category = category, Icon = $"icons/{id}.png",
 			MaxStack = maxStack, Weight = weight, Usable = true, CanSplit = maxStack > 1, ConsumeOnUse = consumed
 		};
-		Items.Add( item );
+		_own.Add( item );
 		return item;
 	}
 
-	public UixItem Find( string id )
-	{
-		foreach ( var item in Items ) if ( item.Id == id ) return item;
-		return null;
-	}
+	public UixItem Find( string id ) => FindIn( Shared, id ) ?? FindIn( _own, id );
 }
 
 /// <summary>Contenu sauvegardé d'un joueur.</summary>
